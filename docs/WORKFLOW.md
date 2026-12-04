@@ -2,9 +2,9 @@
 
 Every feature here is documented on its own elsewhere
 ([FEATURES/](FEATURES/README.md), [commands.md](commands.md),
-[BINDINGS.md](BINDINGS.md)). This is the different question:
-once a freeze happens, or a config stops behaving, which `:Debug` category
-do you actually reach for first, and how do the pieces chain together.
+[BINDINGS.md](BINDINGS.md)). This page shows which `:Debug` category to
+start with when Neovim freezes or a config stops behaving, and how the
+pieces chain together.
 
 ## Freeze right now, or freeze reproducible? Different tool, either way
 
