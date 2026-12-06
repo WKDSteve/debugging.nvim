@@ -265,7 +265,7 @@ return function(H)
         "capture: the clipboard sink was written"
       )
     else
-      -- No provider and no external tool on this machine -- the honest
+      -- No provider and no external tool on this machine -- the correct
       -- outcome, and the one every CI runner actually hits. capture_messages
       -- degrades a single failed sink rather than failing the whole call
       -- (save_file still succeeded above), which is the behaviour under

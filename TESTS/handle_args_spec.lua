@@ -110,7 +110,7 @@ return function(H)
   --
   -- `proc` ids and `performance startup` take values this plugin does not
   -- enumerate. A completer there would have nothing true to offer, so the
-  -- generic slot is the honest answer rather than an oversight — pinned so a
+  -- generic slot is the correct answer rather than an oversight — pinned so a
   -- later change has to be deliberate.
 
   eq(#complete("Debug performance startup "), 0, "performance startup offers no completion")
