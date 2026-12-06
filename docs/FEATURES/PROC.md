@@ -34,7 +34,7 @@ goes through `vim.fn.*` or `vim.system` at all.
 - **Module:** `tools/proc_trace.lua` (drives `scripts/watch-nvim-procs.ps1`)
 - **Usercmds:** `:Debug proc watch [seconds]`
 
-## Honest limits
+## Limits
 
 The tracer only sees calls through the exact API tables it wraps. A plugin that
 did `local system = vim.fn.system` at its own load time, before `proc start`

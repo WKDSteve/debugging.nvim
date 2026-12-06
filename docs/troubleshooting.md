@@ -37,7 +37,7 @@ Or, to see literally every child process regardless of how it was spawned:
 " Ctrl+C in the terminal split once the freeze is over → sorted-by-lifetime summary
 ```
 
-**Honest limits:** `proc_trace` only sees calls through the exact API tables
+**Limits:** `proc_trace` only sees calls through the exact API tables
 it wraps — a plugin that cached `local system = vim.fn.system` before
 `proc start` ran bypasses it (start as early as possible, ideally the first
 line of `init.lua`, to minimize this). `proc watch` has no bundled
