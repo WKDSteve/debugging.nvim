@@ -275,11 +275,7 @@ return function(H)
         "clipboard not available",
         "capture: a failed clipboard sink is reported, not silently dropped"
       )
-      H.eq(
-        vim.fn.getreg("+"),
-        "",
-        "capture: the register is untouched when the sink honestly failed"
-      )
+      H.eq(vim.fn.getreg("+"), "", "capture: the register is untouched when the sink really failed")
     end
 
     vim.fn.delete(tmp_dir, "rf")
