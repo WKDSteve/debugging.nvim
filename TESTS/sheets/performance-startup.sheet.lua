@@ -34,8 +34,4 @@ return {
       note = "in a split next to the file",
     },
   },
-  judge = {},
-  manual = {
-    "Once with the real config: :Debug performance startup 5 lists the slowest plugins of the config at the top",
-  },
 }

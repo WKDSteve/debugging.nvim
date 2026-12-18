@@ -46,8 +46,4 @@ return {
     },
     { input = "<C-\\><C-n>", note = "back to normal mode" },
   },
-  judge = {},
-  manual = {
-    "Once on Windows while a freeze happens: :Debug proc watch lists the child process that lived longest at the top",
-  },
 }

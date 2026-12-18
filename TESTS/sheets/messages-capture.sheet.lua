@@ -58,8 +58,4 @@ return {
       note = "the log file exists",
     },
   },
-  judge = {},
-  manual = {
-    "Once in the real editor: <c, then paste in another program shows the messages",
-  },
 }
