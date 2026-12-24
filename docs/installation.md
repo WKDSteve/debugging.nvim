@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Neovim 0.9+
+- Neovim 0.11+
 - [lib.nvim](https://github.com/WKDSteve/lib.nvim)
 - Optional: [ui.nvim](https://github.com/WKDSteve/ui.nvim) (makes the
   recent-messages popup behind `<lt>m` / `<lt>n` / `<lt>e` live and paginated;

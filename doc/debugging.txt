@@ -34,7 +34,7 @@ Depends on lib.nvim (a deliberate shared dependency).
 ==============================================================================
 2. REQUIREMENTS                                         *debugging-requirements*
 
-  - Neovim 0.9 or later
+  - Neovim 0.11 or later
   - lib.nvim
   - Optional: ui.nvim (makes the recent-messages popup live and paginated;
     without it the popup is a static snapshot), clipboard provider (messages

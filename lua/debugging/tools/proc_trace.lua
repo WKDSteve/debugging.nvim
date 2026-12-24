@@ -147,7 +147,7 @@ function M.watch(args)
     tostring(seconds),
   }
   -- `jobstart({ term = true })` replaces the deprecated `termopen`, but only
-  -- exists from 0.11. This plugin states Neovim 0.9+, so older versions fall
+  -- exists from 0.11, the plugin's minimum. Older versions still fall
   -- back to the deprecated call -- a deliberate gate, not an oversight.
   if vim.fn.has("nvim-0.11") == 1 then
     vim.fn.jobstart(cmd, { term = true })
