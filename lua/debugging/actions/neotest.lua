@@ -407,7 +407,11 @@ function M.framework()
   lines[#lines + 1] = "Marker files (neotest.markers):"
   local any = false
   for _, marker in ipairs(cfg().markers or {}) do
-    if present[marker] then
+    -- `present` holds the files of the cwd itself; a marker below a folder (`TESTS/run.lua`) is stat'ed.
+    if
+      present[marker]
+      or (marker:find("/", 1, true) and vim.fn.filereadable(cwd .. "/" .. marker) == 1)
+    then
       lines[#lines + 1] = "  + " .. marker
       any = true
     end
