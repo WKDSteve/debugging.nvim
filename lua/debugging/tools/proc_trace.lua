@@ -89,7 +89,7 @@ function M.open_log()
     return
   end
   vim.cmd("tabnew")
-  vim.cmd("silent edit " .. vim.fn.fnameescape(path))
+  require("lib.nvim.buffer.open_literal")(path, { mods = { silent = true } })
   vim.bo.bufhidden = "wipe"
 end
 

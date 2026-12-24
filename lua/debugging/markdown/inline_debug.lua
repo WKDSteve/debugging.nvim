@@ -433,9 +433,8 @@ function M.open_log()
     return false, "no log file found; run gather() first"
   end
   local ok, res = pcall(function()
-    local fname = vim.fn.fnameescape(M.out_path)
     vim.cmd("tabnew")
-    vim.cmd("silent edit " .. fname)
+    require("lib.nvim.buffer.open_literal")(M.out_path, { mods = { silent = true } })
     vim.bo.readonly = true
     vim.bo.bufhidden = "wipe"
   end)
