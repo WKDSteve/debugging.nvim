@@ -7,8 +7,8 @@ opt-in Neo-tree bridge.
 
 ## Reports — a printed snapshot
 
-`:Debug report buf|tab|win [id]` prints a snapshot of a buffer, a window, or
-the current tab's window/buffer layout straight to `:messages`. It is the
+`:Debug report buf|tab|win [id]` prints a snapshot of the listed buffers, the
+windows (or one, by id) or the tab pages straight to `:messages`. It is the
 fastest way to see scoped options and state when all you want is to paste them
 somewhere or glance and move on — no window opens.
 
