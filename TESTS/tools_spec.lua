@@ -210,6 +210,34 @@ return function(H)
 
     package.loaded["lib.nvim.system.proc_trace"] = orig_trace
     package.loaded["debugging.tools.proc_trace"] = nil
+
+    -- watch(): a terminal job takes over the *current* buffer, so it must run in a new empty one,
+    -- never in the buffer the user was looking at. Nothing is spawned: jobstart/termopen are stubs.
+    local orig_has, orig_jobstart, orig_termopen = vim.fn.has, vim.fn.jobstart, vim.fn.termopen
+    local user_buf = H.scratch("watch_spec.txt")
+    vim.api.nvim_buf_set_lines(user_buf, 0, -1, false, { "user text" })
+    vim.bo[user_buf].modified = false
+    local job_buf, job_lines
+    local function fake_job()
+      job_buf = vim.api.nvim_get_current_buf()
+      job_lines = vim.api.nvim_buf_get_lines(job_buf, 0, -1, false)
+      return 1
+    end
+    vim.fn.has = function(feature)
+      if feature == "win32" then
+        return 1
+      end
+      return orig_has(feature)
+    end
+    vim.fn.jobstart, vim.fn.termopen = fake_job, fake_job
+    local watched, watch_err = pcall(require("debugging.tools.proc_trace").watch, { "1" })
+    vim.fn.has, vim.fn.jobstart, vim.fn.termopen = orig_has, orig_jobstart, orig_termopen
+    vim.cmd("stopinsert")
+    H.ok(watched, "proc_trace.watch: does not raise: " .. tostring(watch_err))
+    H.ok(job_buf ~= nil, "proc_trace.watch: starts the watcher job")
+    H.ok(job_buf ~= user_buf, "proc_trace.watch: the job does not take over the user's buffer")
+    H.eq_list(job_lines, { "" }, "proc_trace.watch: the job's buffer is empty")
+    vim.cmd("close")
   end)
 
   vim.notify = orig_notify

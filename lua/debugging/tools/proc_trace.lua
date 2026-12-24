@@ -134,7 +134,9 @@ function M.watch(args)
   end
   local shell_exe = vim.fn.executable("pwsh") == 1 and "pwsh" or "powershell"
 
-  vim.cmd("botright split")
+  -- A new, empty buffer: a terminal job takes over the current buffer, and `:split` alone would hand it the
+  -- user's file (its text replaced by the watcher output, or an error when it has unsaved changes).
+  vim.cmd("botright new")
   local cmd = {
     shell_exe,
     "-NoLogo",
