@@ -41,6 +41,12 @@ return function(H)
     commands.dispatch({ "NOSUCHCATEGORY" })
     H.match(last(), "unknown category", "dispatch: category is lowercased")
 
+    -- `markdown log` before any `markdown inline`: there is no log to open, and that has to be said.
+    package.loaded["debugging.markdown.inline_debug"] = nil
+    reset()
+    commands.dispatch({ "markdown", "log" })
+    H.match(last(), "no log file found", "dispatch: markdown log without a log says so")
+
     -- ------------------------------------------------------ id validation
 
     -- The regression this suite was written for: a non-numeric id used to

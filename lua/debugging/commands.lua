@@ -204,7 +204,10 @@ local function build_registry()
           end
         end,
         log = function()
-          require("debugging.markdown.inline_debug").open_log()
+          local ok, res = require("debugging.markdown.inline_debug").open_log()
+          if not ok then
+            notify.warn("markdown log: " .. tostring(res))
+          end
         end,
       },
     },
