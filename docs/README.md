@@ -11,6 +11,7 @@ The [repository README](../README.md) is the short version; this is the index.
 | [quickstart.md](quickstart.md) | What's the first thing to run after installing? |
 | [FEATURES/](FEATURES/README.md) | What can it actually do — one page per group of `:Debug` categories. |
 | [around-it.md](around-it.md) | How does this plugin's scope differ from its siblings in the collection? |
+| [GLOSSARY.md](GLOSSARY.md) | What do the terms this plugin uses mean here? |
 | [WORKFLOW.md](WORKFLOW.md) | Which category do I reach for when, and how do they chain together? |
 
 ## Reference
