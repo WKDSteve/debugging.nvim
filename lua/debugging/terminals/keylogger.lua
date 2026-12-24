@@ -166,7 +166,7 @@ function M.start(logfile)
     -- to leave at the mercy of the process umask. Best-effort:
     -- `fs_chmod` is meaningless on Windows and must not stop logging. The
     -- `vim.uv` lookup itself is inside the pcall too -- it doesn't exist
-    -- before 0.10, and this plugin declares 0.9+.
+    -- before 0.10.
     pcall(function()
       (vim.uv or vim.loop).fs_chmod(M.logfile, 384) -- 0600
     end)
