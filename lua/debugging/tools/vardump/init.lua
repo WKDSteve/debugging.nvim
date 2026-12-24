@@ -17,11 +17,19 @@ local function get_word_under_cursor()
   ---@diagnostic disable-next-line: deprecated
   local _, col = unpack(api.nvim_win_get_cursor(0))
   local line = api.nvim_get_current_line()
-  local from, to = line:find("%w+", col + 1)
-  if from and to then
-    return line:sub(from, to)
+  -- Walk the Lua names of the line: the one the cursor is on (from its start, underscores included), else the
+  -- next one. Searching from the cursor column would cut off everything left of it.
+  local init = 1
+  while true do
+    local from, to = line:find("[%a_][%w_]*", init)
+    if not from then
+      return nil
+    end
+    if to > col then
+      return line:sub(from, to)
+    end
+    init = to + 1
   end
-  return nil
 end
 
 ---Dump a global Lua variable by name. With no name, uses the word under cursor.

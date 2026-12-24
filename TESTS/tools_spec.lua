@@ -110,21 +110,20 @@ return function(H)
       "vardump.dump: falls back to the word under the cursor"
     )
 
-    -- get_word_under_cursor() matches Lua's `%w+` (alnum only -- no
-    -- underscore), so on a snake_case identifier it only grabs the first
-    -- segment. Not necessarily wrong (word-boundary definitions vary), but
-    -- worth pinning: `:Debug dump` with the cursor on a snake_case name
-    -- silently dumps a *different, truncated* global instead of the one
-    -- under the cursor.
-    vim.api.nvim_buf_set_lines(vbuf, 0, -1, false, { "hello_from_cursor" })
-    vim.api.nvim_win_set_cursor(0, { 1, 0 })
+    -- The word is the whole Lua name the cursor is on: underscores belong to it, and so does the part before
+    -- the cursor. A truncated name would silently dump a different global.
+    vim.api.nvim_buf_set_lines(vbuf, 0, -1, false, { "print(hello_from_cursor)" })
+    for _, col in ipairs({ 6, 12, 22 }) do
+      vim.api.nvim_win_set_cursor(0, { 1, col })
+      reset()
+      vardump.dump(nil)
+      H.match(last(), "Variable 'hello_from_cursor'", "vardump.dump: whole name, cursor at " .. col)
+    end
+    -- Before a name, the next one on the line counts.
+    vim.api.nvim_win_set_cursor(0, { 1, 5 })
     reset()
     vardump.dump(nil)
-    H.match(
-      last(),
-      "Variable 'hello'",
-      "vardump.dump: on a snake_case word, only the segment before '_' is used"
-    )
+    H.match(last(), "Variable 'hello_from_cursor'", "vardump.dump: takes the next name")
 
     -- ================================================================= proc_trace
 
