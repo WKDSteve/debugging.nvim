@@ -67,7 +67,8 @@ prose, with the reasoning behind each part.
 ```
 
 The `autocmds sources` audit accepts `event=`, `sort=` (`source`/`event`/`frequency`),
-`impl=`, `summary=`, `freq=`, `root=`, `refresh=`, and `qf=` arguments. Results are
+`impl=`, `summary=`, `freq=`, `root=`, `refresh=`, and `qf=` arguments.
+`sort=frequency` lists the call sites of the events with the most call sites first. Results are
 cached per `root` for a few seconds; pass `refresh=true` to force a rescan, and
 `qf=true` to populate the quickfix list (with `path:line` for jump-to-definition)
 instead of the scratch report. `autocmds all` fuses the static audit with the live
