@@ -172,6 +172,17 @@ return function(H)
     H.eq(neotest_actions.file(), nil, "file: nameless buffer returns nil")
     H.match(last(), "no file", "file: nameless buffer warns")
 
+    -- A marker with a folder in it (`TESTS/run.lua` is one of the defaults) is reported like a top-level one.
+    vim.fn.mkdir(tmp .. "/marked/TESTS", "p")
+    vim.fn.writefile({ "" }, tmp .. "/marked/TESTS/run.lua")
+    vim.cmd("cd " .. vim.fn.fnameescape(tmp .. "/marked"))
+    H.match(
+      joined(neotest_actions.framework()),
+      "%+ TESTS/run%.lua",
+      "framework: a marker below a folder of the cwd is found"
+    )
+    vim.cmd("cd " .. vim.fn.fnameescape(orig_cwd))
+
     -- The dispatcher reaches the category, and completion lists its actions.
     local commands = require("debugging.commands")
     H.eq_list(
