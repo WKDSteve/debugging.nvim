@@ -21,6 +21,7 @@ return function(H)
   )
   local orig_noice = package.loaded["noice"]
   local orig_manager = package.loaded["noice.message.manager"]
+  local orig_setreg, orig_getreg, orig_system = vim.fn.setreg, vim.fn.getreg, vim.system
 
   local function clear_noice_stubs()
     package.loaded["noice"] = nil
@@ -208,30 +209,45 @@ return function(H)
 
     -- ============================================================= save_file / clipboard
     --
-    -- Whether the clipboard sink can succeed at all depends on the
-    -- machine: `lib.nvim.cross.copy_to_clipboard` needs either a real
-    -- clipboard provider or one of pbcopy/wl-copy/xclip/xsel/clip.exe on
-    -- PATH, none of which a bare CI runner has. That used to be invisible
-    -- -- the function reported success regardless, from trusting
-    -- `pcall(setreg, ...)` not raising as proof the value stuck -- but
-    -- lib.nvim fixed that at the source (verifies the register round
-    -- trip), so this suite has to know which outcome it is looking at
-    -- instead of assuming the happy path.
+    -- The clipboard is a stand-in: the spec never writes the one of the machine it runs on. The `+`/`*` registers
+    -- are a table here, and `vim.system` answers for the OS tools `lib.nvim.cross.copy_to_clipboard` falls back to,
+    -- so no program is started either. The chain from capture to that function stays the real one, and both of its
+    -- outcomes are checked on every machine: the register takes the text, or nothing does.
     --
-    -- `save_file` is unconditional either way: it needs nothing from the
-    -- environment, so its assertions run regardless of what the probe
-    -- below finds.
+    -- `save_file` is unconditional either way: it needs nothing from the environment.
 
     local tmp_dir = vim.fs.normalize(vim.fn.tempname())
     capture.base_dir = tmp_dir
 
-    -- Probed with its own marker, not the one the real assertions use
-    -- below: if this call succeeds, `+` already carries proof of it and
-    -- there is no need to write and immediately overwrite the register a
-    -- second time before the real capture runs.
-    vim.fn.setreg("+", "")
-    local clipboard_works = require("lib.nvim.cross.copy_to_clipboard")("debugging_capture_probe")
-    vim.fn.setreg("+", "")
+    local registers, register_works = {}, true
+    local function is_clipboard(name)
+      return name == "+" or name == "*"
+    end
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.fn.setreg = function(name, value, ...)
+      if not is_clipboard(name) then
+        return orig_setreg(name, value, ...)
+      end
+      if register_works then
+        registers[name] = value
+      end
+      return 0
+    end
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.fn.getreg = function(name, ...)
+      if not is_clipboard(name) then
+        return orig_getreg(name, ...)
+      end
+      return registers[name] or ""
+    end
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.system = function()
+      return {
+        wait = function()
+          return { code = 1 }
+        end,
+      }
+    end
 
     vim.cmd("echomsg 'debugging_capture_spec_marker_2'")
     local ok7, content7, detail7 = capture.capture_messages({ save_file = true, clipboard = true })
@@ -257,30 +273,29 @@ return function(H)
       "capture: the logfile holds the captured content"
     )
 
-    if clipboard_works then
-      H.match(detail7, "→ clipboard", "capture: detail reports the clipboard sink")
-      H.match(
-        vim.fn.getreg("+"),
-        "debugging_capture_spec_marker_2",
-        "capture: the clipboard sink was written"
-      )
-    else
-      -- No provider and no external tool on this machine -- the correct
-      -- outcome, and the one every CI runner actually hits. capture_messages
-      -- degrades a single failed sink rather than failing the whole call
-      -- (save_file still succeeded above), which is the behaviour under
-      -- test here.
-      H.match(
-        detail7,
-        "clipboard not available",
-        "capture: a failed clipboard sink is reported, not silently dropped"
-      )
-      H.eq(vim.fn.getreg("+"), "", "capture: the register is untouched when the sink really failed")
-    end
+    H.match(detail7, "→ clipboard", "capture: detail reports the clipboard sink")
+    H.match(
+      vim.fn.getreg("+"),
+      "debugging_capture_spec_marker_2",
+      "capture: the clipboard sink was written"
+    )
+
+    -- No register and no tool takes the text: capture_messages degrades a single failed sink rather than failing
+    -- the whole call (save_file still succeeds).
+    registers, register_works = {}, false
+    local ok8, _, detail8 = capture.capture_messages({ save_file = true, clipboard = true })
+    H.ok(ok8, "capture: a failed clipboard sink does not fail the call")
+    H.match(
+      detail8,
+      "clipboard not available",
+      "capture: a failed clipboard sink is reported, not silently dropped"
+    )
+    H.eq(vim.fn.getreg("+"), "", "capture: the register is untouched when the sink really failed")
 
     vim.fn.delete(tmp_dir, "rf")
   end)
 
+  vim.fn.setreg, vim.fn.getreg, vim.system = orig_setreg, orig_getreg, orig_system
   capture.base_dir = orig_base_dir
   clear_noice_stubs()
   package.loaded["noice"] = orig_noice
