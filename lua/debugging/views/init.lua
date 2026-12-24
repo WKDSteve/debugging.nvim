@@ -74,12 +74,13 @@ end
 --- status `debugging.views.capture` returns.
 ---@return nil
 function M.messages_capture()
-  local ok, _, detail = capture.capture_messages({ debug = false })
-  if ok then
-    notify.info(detail)
-  else
-    notify.warn(detail)
-  end
+  capture.capture_messages({ debug = false }, function(ok, _, detail)
+    if ok then
+      notify.info(detail)
+    else
+      notify.warn(detail)
+    end
+  end)
 end
 
 ---Show the recent-messages popup, unfiltered. Replaces the old `:Noice all`

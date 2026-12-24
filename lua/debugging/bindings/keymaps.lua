@@ -29,13 +29,16 @@ function M.setup(km)
   ---@return fun(): nil
   local function capture_to(opts)
     return function()
-      local ok, _, detail =
-        capture.capture_messages(vim.tbl_extend("force", { debug = false }, opts))
-      if ok then
-        notify.info(detail)
-      else
-        notify.warn(detail)
-      end
+      capture.capture_messages(
+        vim.tbl_extend("force", { debug = false }, opts),
+        function(ok, _, detail)
+          if ok then
+            notify.info(detail)
+          else
+            notify.warn(detail)
+          end
+        end
+      )
     end
   end
 

@@ -338,11 +338,17 @@ end
 --- `debug=true` diagnostics are the one exception: they are an explicit,
 --- opt-in instrumentation request from the caller, not user-facing error
 --- reporting, so they still notify directly.
+---
+--- With `on_done` the clipboard is written without blocking the editor: nothing
+--- is returned and `on_done(success, content, detail)` gets the result once the
+--- copy has finished (at once when there is no copy to wait for). Without it the
+--- call blocks until the clipboard tool is done and returns the same three values.
 ---@param opts Dbg.Views.CaptureOpts|nil
----@return boolean success
+---@param on_done? fun(success: boolean, content: string|nil, detail: string)
+---@return boolean|nil success
 ---@return string|nil content
----@return string detail  Human-readable summary (success) or failure reason
-function M.capture_messages(opts)
+---@return string|nil detail  Human-readable summary (success) or failure reason
+function M.capture_messages(opts, on_done)
   opts = opts or {}
   local debug = opts.debug == true
   local save_file = opts.save_file ~= false
@@ -353,9 +359,21 @@ function M.capture_messages(opts)
     notify.debug(("DebugViews: dir=%s\nlog=%s"):format(dir, logfile))
   end
 
+  ---@param success boolean
+  ---@param content string|nil
+  ---@param detail string
+  local function answer(success, content, detail)
+    if on_done then
+      on_done(success, content, detail)
+      return
+    end
+    return success, content, detail
+  end
+
   local ok_capture, messages, source = capture_messages_raw(debug)
   if not ok_capture or not messages then
-    return false,
+    return answer(
+      false,
       nil,
       "Failed to capture messages.\n"
         .. (source or "unknown error")
@@ -364,6 +382,7 @@ function M.capture_messages(opts)
         .. " 1. Try :Noice all to view messages\n"
         .. " 2. Try :messages to check if messages exist\n"
         .. " 3. Enable debug mode: :lua require('debugging.views.capture').capture_messages({debug=true})"
+    )
   end
 
   messages = rstrip(messages)
@@ -376,7 +395,7 @@ function M.capture_messages(opts)
   end
 
   if messages == "" then
-    return false, "", "no messages to capture (empty content)"
+    return answer(false, "", "no messages to capture (empty content)")
   end
 
   local success_operations = {}
@@ -394,27 +413,38 @@ function M.capture_messages(opts)
     end
   end
 
-  if clipboard then
-    local ok_clip = copy_to_clipboard(messages, debug)
-    if not ok_clip then
+  ---@param ok_clip boolean|nil  nil when no copy was asked for
+  local function finish(ok_clip)
+    if ok_clip == false then
       errors[#errors + 1] = "clipboard not available. Install: pbcopy/wl-copy/xclip/xsel/clip.exe"
-    else
+    elseif ok_clip then
       table.insert(success_operations, string.format("%d lines → clipboard", line_count))
     end
+
+    local detail_parts = {}
+    if #success_operations > 0 then
+      detail_parts[#detail_parts + 1] = "✓ " .. table.concat(success_operations, " | ")
+    end
+    for _, err in ipairs(errors) do
+      detail_parts[#detail_parts + 1] = "✗ " .. err
+    end
+    if debug and source then
+      detail_parts[#detail_parts + 1] = "(via " .. source .. ")"
+    end
+
+    return answer(#success_operations > 0, messages, table.concat(detail_parts, "\n"))
   end
 
-  local detail_parts = {}
-  if #success_operations > 0 then
-    detail_parts[#detail_parts + 1] = "✓ " .. table.concat(success_operations, " | ")
+  if not clipboard then
+    return finish(nil)
   end
-  for _, err in ipairs(errors) do
-    detail_parts[#detail_parts + 1] = "✗ " .. err
+  if on_done then
+    copy_to_clipboard(messages, debug, function(ok_clip)
+      finish(ok_clip == true)
+    end)
+    return
   end
-  if debug and source then
-    detail_parts[#detail_parts + 1] = "(via " .. source .. ")"
-  end
-
-  return #success_operations > 0, messages, table.concat(detail_parts, "\n")
+  return finish(copy_to_clipboard(messages, debug) == true)
 end
 
 return M
