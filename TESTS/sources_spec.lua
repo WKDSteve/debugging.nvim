@@ -143,6 +143,23 @@ return function(H)
   H.eq(#vim.api.nvim_list_wins(), win_before, "run: missing root opens no window")
   H.match(notified or "", "not a directory", "run: missing root is reported")
 
+  -- ----------------------------------------------------------- quote styles
+
+  -- Lua has two string quotes; a config that writes 'BufEnter' must show up under that event too.
+  H.eq_list(P.normalize_events("'BufEnter'"), { "BufEnter" }, "normalize_events: single quotes")
+  H.eq_list(
+    P.normalize_events([[{ 'BufWritePre', "BufAdd" }]]),
+    { "BufAdd", "BufWritePre" },
+    "normalize_events: mixed quotes in one table"
+  )
+  local quoted = H.tmpfile("lua/plug/single.lua", {
+    "vim.api.nvim_create_autocmd('InsertLeave', { callback = function() end })",
+  })
+  sources.run("root=" .. quoted .. " event=InsertLeave refresh=true")
+  local single = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  vim.cmd("bwipeout!")
+  H.match(single, "single%.lua:1", "run: a single-quoted event is found by event=")
+
   -- ------------------------------------------------------------- select_items
 
   -- ERR-54: `select_items` receives a live reference into the cached scan

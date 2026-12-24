@@ -104,14 +104,9 @@ local scan_cache = memory_cache.namespace("debugging.autocmds.sources", { ttl = 
 ---@return string[]
 local function normalize_events(raw)
   local events = {}
-  for ev in raw:gmatch([["([^"]+)"]]) do
+  -- Both string quotes of Lua: a config writes 'BufEnter' as often as "BufEnter".
+  for _, ev in raw:gmatch([[(["'])([^"']+)%1]]) do
     tbl_insert(events, ev)
-  end
-  if #events == 0 then
-    local single = raw:match([["([^"]+)"]])
-    if single then
-      events[1] = single
-    end
   end
   tbl_sort(events)
   return events
