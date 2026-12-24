@@ -185,4 +185,20 @@ return function(H)
     original_order,
     "select_items: the source table itself is left in its original order"
   )
+
+  -- sort=frequency: the call sites of the event with the most of them come first. Every site is listed once,
+  -- so counting sites per `path:line` would leave all weights equal and order nothing.
+  local rare = { events = { "BufAdd" }, path = "a.lua", line = 1 }
+  local busy1 = { events = { "BufEnter" }, path = "b.lua", line = 9 }
+  local busy2 = { events = { "BufEnter" }, path = "b.lua", line = 2 }
+  local multi = { events = { "BufAdd", "BufEnter" }, path = "c.lua", line = 1 }
+  local by_event = { BufAdd = { rare, multi }, BufEnter = { busy1, busy2, multi } }
+  local ranked = P.select_items({ sort = "frequency" }, by_event, { rare, busy1, multi, busy2 })
+  H.eq_list(
+    vim.tbl_map(function(item)
+      return item.path .. ":" .. item.line
+    end, ranked),
+    { "c.lua:1", "b.lua:2", "b.lua:9", "a.lua:1" },
+    "select_items: sort=frequency ranks by how busy the event is"
+  )
 end

@@ -369,13 +369,27 @@ local function select_items(opts, by_event, all)
       return tbl_concat(a.events or {}, ",") < tbl_concat(b.events or {}, ",")
     end)
   elseif opts.sort == "frequency" then
-    local freq = {}
+    -- The frequency of a call site is that of its busiest event (the counts of the summary).
+    local weight = {}
     for _, item in ipairs(items) do
-      local key = item.path .. ":" .. item.line
-      freq[key] = (freq[key] or 0) + 1
+      local most = 0
+      for _, ev in ipairs(item.events or {}) do
+        most = math.max(most, #(by_event[ev] or {}))
+      end
+      weight[item] = most
     end
     tbl_sort(items, function(a, b)
-      return freq[a.path .. ":" .. a.line] > freq[b.path .. ":" .. b.line]
+      if weight[a] ~= weight[b] then
+        return weight[a] > weight[b]
+      end
+      local ea, eb = tbl_concat(a.events or {}, ","), tbl_concat(b.events or {}, ",")
+      if ea ~= eb then
+        return ea < eb
+      end
+      if a.path ~= b.path then
+        return a.path < b.path
+      end
+      return a.line < b.line
     end)
   end
 
