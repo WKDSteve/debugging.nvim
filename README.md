@@ -66,6 +66,7 @@ each page answers.
 ### The Rest
 
 - [Features](docs/FEATURES/README.md) — what each group of `:Debug` categories does, and why it works that way.
+- [Glossary](docs/GLOSSARY.md) — the terms this plugin uses, and what they mean here.
 - [Around it](docs/around-it.md) — how this plugin's scope differs from its siblings in the collection.
 - [Workflow](docs/WORKFLOW.md) — which category to reach for when, and the gotchas in each.
 - [Diagnosing UI freezes](docs/troubleshooting.md) — using `:Debug proc` to trace blocking calls and hung child processes.
