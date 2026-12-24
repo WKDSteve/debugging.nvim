@@ -2,8 +2,9 @@
 -- slowest plugins of the config at the top") on the installed config (`config = "user"`: the measured headless
 -- Neovim inherits the child's environment, so it starts with that config too). A skip on CI and where there is no
 -- installed config. Checked: plausible times (a positive average, the minimum not above the maximum), the report
--- lists scripts of the config's own start (the config's init and its plugin manager), and the list runs from the
--- slowest down. What the slowest script is stays with whoever reads the report.
+-- lists the config's own init, so it was that start which was measured, and the list runs from the slowest down.
+-- What else is among the 15 slowest depends on the machine (the plugin manager was not, on one of them), and what the
+-- slowest script is stays with whoever reads the report.
 return {
   id = "debugging.performance-startup-real-config",
   task = "debugging.nvim/abnahme-zwischenablage-startup-benchmark-und-proc-watch-von",
@@ -51,8 +52,12 @@ return {
       note = "at least five scripts listed, the slowest first",
     },
     {
-      expect = [[table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n"):lower():find("lazy", 1, true) ~= nil]],
-      note = "the plugin manager of the config is among them",
+      expect = [[(function()
+        local init = vim.fs.normalize(vim.fn.stdpath("config")):lower() .. "/init."
+        local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n"):gsub("\\", "/"):lower()
+        return text:find(init, 1, true) ~= nil
+      end)()]],
+      note = "the init of the config is among them",
     },
   },
 }

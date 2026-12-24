@@ -36,9 +36,10 @@ return {
     keymaps_off = { views = { keymaps = false } },
   },
   -- No spec spawns a foreign executable or opens a socket, and writes below the child's own stdpath() sandbox are
-  -- not findings. The one spawn is TESTS/sheets_spec.lua's: each feature sheet runs in a child editor (`nvim`); what
-  -- that editor starts (a headless nvim, pwsh, the clipboard stand-ins) is the sheet's, not the spec's.
-  guard_allow = { fs = {}, spawn = { "nvim" }, network = {} },
+  -- not findings. The spawns are TESTS/sheets_spec.lua's: each feature sheet runs in a child editor (`nvim`), and for
+  -- debugging.messages-capture-real (`clipboard = "real"`) testing.sheet keeps and restores the system clipboard with
+  -- `powershell`. What the child editor starts (a headless nvim, pwsh, the clipboard stand-ins) is the sheet's.
+  guard_allow = { fs = {}, spawn = { "nvim", "powershell" }, network = {} },
   -- The pipeline is derived (`scripts/test.sh ci list`). The GitHub workflow is generated from `workflow`:
   -- `testing init --workflow=public --force` writes it (testing.nvim docs/WORKFLOW-CI.md), the step
   -- workflow-in-sync checks it.
