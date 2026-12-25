@@ -14,7 +14,12 @@
 local this = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p")
 local root = vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(this)))
 
-local DEPS = { "testing.nvim", "lib.nvim" }
+local DEPS = { "testing.nvim", "lib.nvim", "ui.nvim" }
+
+-- Looked up like the others, but neither fatal when missing nor put on the runtimepath: the specs cover the fallback
+-- without ui.nvim. A test sheet that shows the live popup adds it itself (vim.g.debugging_sheets_ui_nvim).
+---@type table<string, true>
+local SHEETS_ONLY = { ["ui.nvim"] = true }
 
 ---@type table<string, string>
 local MARKERS = { ["lib.nvim"] = "lua/lib/nvim", ["testing.nvim"] = "lua/testing" }
@@ -60,7 +65,7 @@ for _, name in ipairs(DEPS) do
   end
   if hit then
     found[name] = hit
-  else
+  elseif not SHEETS_ONLY[name] then
     local lines = { ("error: dependency '%s' not found. Searched, in this order:"):format(name) }
     for i, p in ipairs(places) do
       lines[#lines + 1] = ("  %d. %s (%s)"):format(i, p[1], p[2] or "unset")
@@ -80,7 +85,10 @@ end
 
 vim.opt.rtp:prepend(root)
 for _, name in ipairs(DEPS) do
-  vim.opt.rtp:append(found[name])
+  if not SHEETS_ONLY[name] then
+    vim.opt.rtp:append(found[name])
+  end
 end
+vim.g.debugging_sheets_ui_nvim = found["ui.nvim"]
 
 return { root = root, deps = found }

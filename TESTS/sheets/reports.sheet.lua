@@ -1,0 +1,77 @@
+-- `:Debug report buf|tab|win [id]` and `:Debug inspect buffer|window|tab [id]`: without an id the current one, with an id
+-- that one, and an id that is none is refused.
+return {
+  id = "debugging.reports",
+  feature = "debugging.reports",
+  title = "debugging.nvim: :Debug report and :Debug inspect, for the current handle and for a given one",
+  engine = "rpc",
+  sizes = { { rows = 30, cols = 120 } },
+  files = { ["first.txt"] = "one", ["second.txt"] = "two" },
+  setup = { module = "testing.sheet.words" },
+  steps = {
+    {
+      lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua")
+      require("debugging").setup({})]],
+      note = "the real setup",
+    },
+    {
+      lua = [[vim.cmd("edit " .. vim.fn.fnameescape(vim.g.testing_files .. "/first.txt"))
+      vim.g.first_win, vim.g.first_buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+      vim.cmd("tabedit " .. vim.fn.fnameescape(vim.g.testing_files .. "/second.txt"))]],
+      note = "two files in two tabs, the second is current",
+    },
+    { input = ":Debug report buf<CR>", note = "the buffer report" },
+    { prompt = "hit-enter", note = "is longer than the command line" },
+    { input = "<CR>", note = "read" },
+    { expect = [[_G.noted("RealListed: 2")]], note = "both buffers are counted" },
+    { expect = [[_G.noted("first.txt")]], note = "and listed by name" },
+    { keys = ":Debug report tab<CR>", note = "the tab report" },
+    { expect = [[_G.noted("tab_count=2")]], note = "two tabs" },
+    { lua = "_G.forget()" },
+    { keys = ":Debug report win<CR>", note = "the window report" },
+    { expect = [[_G.noted("second.txt")]], note = "is about the current window" },
+    { expect = [[not _G.noted("first.txt")]], note = "and no other" },
+    { lua = "_G.forget()" },
+    { keys = ":Debug report win <C-r>=g:first_win<CR><CR>", note = "with an id" },
+    {
+      expect = [[_G.noted("=== Window Report: " .. vim.g.first_win .. " ===")]],
+      note = "it is about that window",
+    },
+    { expect = [[_G.noted("first.txt")]], note = "and names its file" },
+    { input = ":Debug report win 99999<CR>", note = "an id of no window" },
+    { prompt = "hit-enter", note = "is refused with the usage" },
+    { input = "<CR>", note = "read" },
+    {
+      expect = [[_G.noted("'99999' is not a valid window id")]],
+      note = "the message names the id",
+    },
+    { lua = "_G.forget()" },
+    { keys = ":Debug inspect buffer<CR>", note = "inspect the buffer" },
+    { expect = [[_G.noted("second.txt")]], note = "the current one" },
+    { lua = "_G.forget()" },
+    { keys = ":Debug inspect buffer <C-r>=g:first_buf<CR><CR>", note = "with an id" },
+    {
+      expect = [[_G.noted("Buffer " .. vim.g.first_buf .. " state:") and _G.noted("first.txt")]],
+      note = "that one",
+    },
+    { lua = "_G.forget()" },
+    { keys = ":Debug inspect window<CR>", note = "inspect the window" },
+    { expect = [[_G.noted("second.txt")]], note = "the current one" },
+    { lua = "_G.forget()" },
+    { keys = ":Debug inspect window <C-r>=g:first_win<CR><CR>", note = "with an id" },
+    {
+      expect = [[_G.noted("Window " .. vim.g.first_win .. " state:") and _G.noted("first.txt")]],
+      note = "that one",
+    },
+    { lua = "_G.forget()" },
+    { keys = ":Debug inspect tab<CR>", note = "inspect the tab" },
+    { expect = [[_G.noted("number    = 2")]], note = "the current one" },
+    { lua = "_G.forget()" },
+    { keys = ":Debug inspect tab 1<CR>", note = "by its number" },
+    { expect = [[_G.noted("number    = 1") and _G.noted("first.txt")]], note = "that one" },
+    { keys = ":Debug inspect tab 7<CR>", ignore_errmsg = true, note = "a number of no tab" },
+    { expect = [[_G.noted("Invalid tab number 7 (have 2 tabpages)")]], note = "is refused" },
+  },
+  judge = {},
+  manual = {},
+}

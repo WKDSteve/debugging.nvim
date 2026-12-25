@@ -54,7 +54,8 @@ naming all four places if one is missing.
 | `capture_spec.lua`            | `views/capture/init.lua`: every Noice retrieval strategy (manager/history/buffer/api.status, each faked), the real `:messages` fallback, the empty-content guard, and the save_file/clipboard sinks. |
 | `capture_async_spec.lua`      | The interactive capture paths take the callback form of the clipboard copy and report after it (stubbed clipboard; also an older lib.nvim without the callback). |
 | `health_spec.lua`             | `health.lua`: regression guards for the composer pre-flight crash (see below) and the "recent popup" section (ui.kit live vs static, attach state and its cause via `lib.nvim.messages.status()`, missing store, throwing status, which entries the section holds, no advice on info()), the externals noice line (probed without `require`) -- not full coverage of the reporter, see "Deliberately left untested".        |
-| `minimal_init.lua`            | Runtimepath for child runs: this plugin plus testing.nvim and lib.nvim; fatal when a dependency is missing.                                                                          |
+| `sheets/`, `sheets_spec.lua` | One test sheet per hand check: the commands and keys typed in a child editor, with their effect. `sheets/_helpers.lua` holds what several sheets need. |
+| `minimal_init.lua`            | Runtimepath for child runs: this plugin plus testing.nvim and lib.nvim; fatal when a dependency is missing. ui.nvim is looked up as well, for the sheet `messages-view` only: not on the runtimepath, not fatal.                                                                          |
 
 ## Coverage
 
