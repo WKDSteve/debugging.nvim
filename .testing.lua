@@ -51,6 +51,14 @@ return {
       platform = { "suite", "conformance" },
       -- `testing ci land`: a check branch ci/** runs the hosted legs, main moves to a commit only once it is green there
       land = true,
+      -- one more checkout below .deps/, not on the runtimepath of the specs
+      checkouts = {
+        {
+          repo = "WKDSteve/ui.nvim",
+          ref = "ci-verified",
+          why = "The live popup of the recent messages is ui.kit's: the test sheet messages-view opens it for real.",
+        },
+      },
     },
     steps = {
       ["workflow-in-sync"] = { preset = "workflow-in-sync" },
