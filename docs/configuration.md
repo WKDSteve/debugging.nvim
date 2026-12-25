@@ -43,7 +43,7 @@ require("debugging").setup({
   },
   -- neotest diagnostics (:Debug neotest …). Reads neotest's public state and
   -- the adapter tables from `neotest.setup()`; without neotest every action
-  -- degrades to one notification.
+  -- except `framework` (it reads only the cwd) degrades to one notification.
   neotest = {
     output = "float",    -- "float": a scratch float per report; "notify": one notification
     markers = {          -- files worth reporting in a project root / the cwd

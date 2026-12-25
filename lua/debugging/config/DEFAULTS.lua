@@ -52,7 +52,7 @@ local DEFAULTS = {
 
   -- neotest diagnostics (:Debug neotest …). Reads neotest's public state and
   -- the adapter tables from `neotest.setup()`; without neotest every action
-  -- degrades to one notification.
+  -- except `framework` (it reads only the cwd) degrades to one notification.
   neotest = {
     -- "float" -- scratch float per report (default); "notify" -- one notification
     output = "float",

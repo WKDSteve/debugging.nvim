@@ -163,7 +163,8 @@ lists) for the same markers and names the test frameworks `package.json`
 mentions; `discover` counts positions per registered adapter by type.
 
 Everything is read-only and every neotest access is `pcall`-guarded: without
-neotest each action is one notification, and a neotest that renamed a field
+neotest each action except `framework` (it reads only the cwd) is one
+notification, and a neotest that renamed a field
 degrades to "?" in the report rather than an error. The reports open in a
 scratch float (`q` closes) or, with `neotest.output = "notify"`, in one
 notification; each action also returns its lines.

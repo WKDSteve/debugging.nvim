@@ -332,7 +332,8 @@ neotest ~
   `root`        The root each adapter derives, and the marker files in it.
   `framework`   Marker files and package.json frameworks of the cwd.
   `discover`    Discovered positions per registered adapter.
-  Read-only; without neotest each action is one notification.
+  Read-only; without neotest each action is one notification, except
+  `framework`, which reads only the cwd.
 
 health ~
   Run |:checkhealth| debugging.
