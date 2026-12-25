@@ -285,6 +285,83 @@ return function(H)
       package.loaded["ui.kit"] = nil
     end
 
+    -- ==================================== empty because nothing records (stubbed kit)
+    do
+      vim.cmd("only")
+      local messages = package.loaded["lib.nvim.messages"]
+      local fake_bufnr = vim.api.nvim_create_buf(false, true)
+      local ns = vim.api.nvim_create_namespace("debugging_recent_hint")
+
+      ---Open the error view and return the hint under it.
+      local fake_winid, status
+      messages.status = function()
+        return status
+      end
+      local function hint()
+        local mark =
+          vim.api.nvim_buf_get_extmarks(fake_bufnr, ns, 0, -1, { details = true, limit = 1 })[1]
+        return mark and mark[4].virt_lines[1][1][1] or nil
+      end
+      local function open(count, attached)
+        status = { count = count, attached = attached }
+        vim.api.nvim_buf_clear_namespace(fake_bufnr, ns, 0, -1)
+        fake_winid = vim.api.nvim_open_win(fake_bufnr, false, {
+          relative = "editor",
+          row = 0,
+          col = 0,
+          width = 60,
+          height = 3,
+        })
+        package.loaded["ui.kit"] = {
+          message_log = function()
+            return {
+              surf = { winid = fake_winid, bufnr = fake_bufnr },
+              append = function() end,
+              on_close = function() end,
+            }
+          end,
+        }
+        require("debugging.views.recent").show("error")
+        local shown = hint()
+        return shown
+      end
+      local function close()
+        pcall(vim.api.nvim_win_close, fake_winid, true)
+      end
+
+      local text = open(0, false)
+      ok(text ~= nil, "an empty store nothing writes to: the view says why it is empty")
+      H.match(text or "", ":messages", "and where the messages are")
+      ok(vim.fn.strdisplaywidth(text or "") <= 60, "the hint fits the popup")
+      -- a message the filter drops proves as well that something records
+      listener({ level = vim.log.levels.INFO, content = "recorded after all" })
+      vim.wait(1000, function()
+        return hint() == nil
+      end)
+      eq(hint(), nil, "the first recorded message takes the hint away")
+      close()
+
+      eq(open(3, false), nil, "other messages are stored: the filter is the reason, no hint")
+      close()
+      eq(open(0, true), nil, "the recorder is attached: nothing happened yet, no hint")
+      close()
+      package.loaded["ui.kit"] = nil
+
+      status = { count = 0, attached = false }
+      local orig_viewer = package.loaded["lib.nvim.output.viewer"]
+      local dumped
+      package.loaded["lib.nvim.output.viewer"] = {
+        show_lines = function(_, lines)
+          dumped = lines
+        end,
+      }
+      require("debugging.views.recent").show("all")
+      eq(dumped[1], "(no messages)", "static view: the placeholder stays")
+      H.match(dumped[2] or "", ":messages", "static view: with the hint below")
+      package.loaded["lib.nvim.output.viewer"] = orig_viewer
+      messages.status = nil
+    end
+
     -- ============================== paging across a quiet stretch (stubbed kit)
     -- A gap longer than window_s between two messages used to make the first
     -- load_more("older") come back empty, which the popup reads as "nothing
