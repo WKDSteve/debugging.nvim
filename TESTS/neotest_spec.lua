@@ -27,6 +27,8 @@ return function(H)
   local orig_cwd = vim.fn.getcwd()
   local tmp = vim.fn.tempname()
   vim.fn.mkdir(tmp, "p")
+  -- Neovim resolves the folder of a buffer's name, the root is compared with it: the temp folder may be behind a link
+  tmp = vim.uv.fs_realpath(tmp) or tmp
 
   local ok, err = pcall(function()
     local config = require("debugging.config")
