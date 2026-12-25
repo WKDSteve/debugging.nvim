@@ -30,7 +30,7 @@ to supply one is to run `:echo win_getid()` first. `proc` and
 enumerate those values, so a completer would have nothing true to offer.
 
 - **Module:** `commands.lua` (`M.dispatch`, `M.complete`, `build_registry`),
-  `bindings/usercmds.lua` (registration, `HANDLE_ARG`)
+  `bindings/usercmds.lua` (registration), `command_args.lua` (argument types)
 - **Config:** `opts.command` (name of the registered command, default
   `"Debug"`)
 - **Usercmds:** `:Debug {category} {action}` — see

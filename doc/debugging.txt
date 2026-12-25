@@ -27,7 +27,8 @@ inspection (runtime, a Tree-sitter static source audit, and a combined
 sources-vs-runtime view), buffer/window/tab/cursor/variable inspection, a
 terminal keylogger, indent diagnostics, markdown inline-highlight debugging,
 UI-freeze diagnosis (blocking-call tracing + an external process-tree watcher),
-a startup-time benchmark, and an opt-in Neo-tree safety bridge.
+a startup-time benchmark, neotest diagnostics, reports on the own tree of
+filetree.nvim, and an opt-in Neo-tree safety bridge.
 
 Depends on lib.nvim (a deliberate shared dependency).
 
@@ -82,6 +83,8 @@ packer.nvim: >lua
       markdown      = true,
       module_reload = true,  -- :Debug module reload
       neotree       = false,  -- opt-in, config-specific
+      filetree      = true,   -- :Debug filetree watchers|quarantine|handles
+      neotest       = true,   -- :Debug neotest adapters|state|file|root|...
       proc_trace    = true,   -- :Debug proc start|stop|status|log|watch
       performance   = true,   -- :Debug performance startup
     },
@@ -91,6 +94,13 @@ packer.nvim: >lua
     neotree = {
       quarantine = "config.neotree.watcher_quarantine",
       safety     = "config.neotree.safety",
+    },
+    filetree = { output = "float" },  -- "float" or "notify"
+    neotest = {
+      output = "float",               -- "float" or "notify"
+      markers = { "package.json", "go.mod", "..." },  -- full list: DEFAULTS.lua
+      package_frameworks = { "vitest", "jest", "mocha", "ava", "playwright",
+                             "cypress" },
     },
     views = {
       -- one key per action is also accepted: messages = "<F12>", capture = { "<F9>", "..." },
@@ -124,6 +134,15 @@ neotree ~
   `quarantine`/`safety` is a module name to `require`, or a table used directly
   — so the bridge works without the private `config.neotree.*` layout.
 
+filetree ~
+  `output`: where a `:Debug filetree` report goes, "float" (default) or
+  "notify".
+
+neotest ~
+  `output` as for filetree; `markers` are the files `:Debug neotest
+  root|framework` looks for, `package_frameworks` the dependency names it looks
+  for in package.json. A list you set replaces the default.
+
 views ~
   Keymaps (default prefix "<lt>"), the recent-messages popup (`recent`, see
   |debugging-recent|) and the capture output directory. The old `autocmds`
@@ -140,7 +159,8 @@ overview ~
 
 validation ~
   Options are checked before they are merged. An unknown key — at the top
-  level or inside `features`, `terminals`, `neotree`, `views` — is ignored
+  level or inside `features`, `terminals`, `neotree`, `filetree`, `neotest`,
+  `views` — is ignored
   with a warning naming the nearest known key, and an option table given as
   something other than a table falls back to that table's default. Both are
   listed again under |:checkhealth| debugging.
@@ -297,6 +317,23 @@ neotree ~ (opt-in; needs `features.neotree = true`)
   `neotree` config); degrades gracefully with a notification when that layer is
   absent.
 
+filetree ~
+  `watchers`    The open fs_event handles of the own tree of filetree.nvim,
+                with the askers per folder and the event counters.
+  `quarantine`  Folders held back, changed or being read.
+  `handles`     What is kept open below the roots, and which folders that
+                covers.
+  Read-only, from `require("filetree").fs_state()`.
+
+neotest ~
+  `adapters`    Configured vs registered adapters.
+  `state`       What neotest knows about the current buffer.
+  `file`        Which adapter's `is_test_file()` claims the current file.
+  `root`        The root each adapter derives, and the marker files in it.
+  `framework`   Marker files and package.json frameworks of the cwd.
+  `discover`    Discovered positions per registered adapter.
+  Read-only; without neotest each action is one notification.
+
 health ~
   Run |:checkhealth| debugging.
 
@@ -356,6 +393,8 @@ same ground there.
   :Debug module <Tab>                     reload
   :Debug proc <Tab>                       start stop status log watch
   :Debug performance <Tab>                startup
+  :Debug filetree <Tab>                   watchers quarantine handles
+  :Debug neotest <Tab>                    adapters state file root framework discover
 <
 
 ==============================================================================
@@ -368,9 +407,9 @@ same ground there.
 Checks Neovim version, lib.nvim modules per feature, clipboard providers,
 optional Tree-sitter / Noice / which-key, write permissions, the
 recent-messages popup (live or static, logger attached or not and why not),
-vim.loader availability (module_reload), the opt-in Neo-tree bridge, and
-(proc_trace)
-the bundled watcher script + PowerShell availability on Windows.
+vim.loader availability (module_reload), the opt-in Neo-tree bridge,
+whether neotest and its adapters are there, and (proc_trace) the bundled
+watcher script + PowerShell availability on Windows.
 
 ==============================================================================
 9. ARCHITECTURE                                        *debugging-architecture*
@@ -397,6 +436,8 @@ the bundled watcher script + PowerShell availability on Windows.
     actions/reports.lua           buf/tab/win reports
     actions/module_reload.lua     reload Lua module of current buffer
     actions/neotree_safety.lua    opt-in Neo-tree bridge (pcall-guarded)
+    actions/filetree.lua          :Debug filetree reports
+    actions/neotest.lua           :Debug neotest reports
     autocmds/@types/init.lua  Dbg.Autocmds.SourceItem/SourceOpts
     autocmds/runtime.lua      live nvim_get_autocmds view
     autocmds/sources.lua      static source-code audit (Tree-sitter + text

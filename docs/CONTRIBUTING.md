@@ -38,11 +38,12 @@ require("debugging").setup({})
 
 | Path | Contains |
 | --- | --- |
-| `lua/debugging/bindings/` | The `:Debug` dispatcher, its route tree and completion |
+| `lua/debugging/commands.lua` | The `:Debug` dispatcher and completion |
+| `lua/debugging/bindings/` | Registration of the `:Debug` route tree and the view keymaps |
 | `lua/debugging/views/` | The recent-messages popup and the `:messages` capture |
 | `lua/debugging/autocmds/` | The live registry reader, the Tree-sitter source audit, and the diff |
-| `lua/debugging/actions/` | Reports and inspectors for buffers, windows, tabs, cursor state |
-| `lua/debugging/tools/` | Process tracing, startup benchmark, module reload |
+| `lua/debugging/actions/` | Reports, module reload, neotest, filetree and Neo-tree actions |
+| `lua/debugging/tools/` | Inspectors, cursor state, value dump, process tracing, startup benchmark |
 | `lua/debugging/terminals/` | The terminal keylogger |
 | `lua/debugging/markdown/`, `nvim_options/` | The narrower diagnostics |
 | `lua/debugging/config/` | Defaults, feature flags, `setup()` validation |

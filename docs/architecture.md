@@ -13,6 +13,8 @@ lua/debugging/
                               and bindings/keymaps.lua read the same list)
     init.lua                  Merge + access to active config
   commands.lua                :Debug dispatch + two-level completion (logic only)
+  command_args.lua            Argument slots of the :Debug routes (completion, help)
+  command_descs.lua           One-line description of each :Debug route
   health.lua                  :checkhealth debugging
   bindings/                   Every user-facing trigger — registration only
     @types/init.lua             Dbg.ActionFn, Dbg.Bindings.RegistryEntry
@@ -27,6 +29,7 @@ lua/debugging/
     module_reload.lua         reload Lua module of the current buffer
     neotree_safety.lua        opt-in Neo-tree bridge (pcall-guarded)
     neotest.lua               :Debug neotest — adapter/root/file/discovery reports
+    filetree.lua              :Debug filetree — what filetree.nvim's own tree holds open
   autocmds/
     @types/init.lua           Dbg.Autocmds.SourceItem/SourceOpts
     runtime.lua               live nvim_get_autocmds view

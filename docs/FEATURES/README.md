@@ -19,7 +19,7 @@ arguments, defaults, event names — see [commands.md](../commands.md),
 | **Autocmds** | The live registry, a Tree-sitter audit of the source, and a combined view of where the two disagree |
 | **Inspection** | Buffer, window and tab reports and inspectors, cursor state, recursive Lua value dumps |
 | **UI freezes** | A blocking-call tracer with Lua tracebacks, plus an external process-tree watcher on Windows |
-| **The rest** | Terminal keylogger, indent and Markdown diagnostics, module reload, startup benchmark, neotest diagnostics, opt-in Neo-tree safety bridge |
+| **The rest** | Terminal keylogger, indent and Markdown diagnostics, module reload, startup benchmark, neotest diagnostics, filetree.nvim tree reports, opt-in Neo-tree safety bridge |
 
 Every category is gated by a feature flag, so `:Debug <Tab>` lists what *your*
 setup can actually do rather than a static catalogue. That is the difference
