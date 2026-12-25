@@ -57,6 +57,13 @@ naming all four places if one is missing.
 | `sheets/`, `sheets_spec.lua` | One test sheet per hand check: the commands and keys typed in a child editor, with their effect. `sheets/_helpers.lua` holds what several sheets need. |
 | `minimal_init.lua`            | Runtimepath for child runs: this plugin plus testing.nvim and lib.nvim; fatal when a dependency is missing. ui.nvim is looked up as well, for the sheet `messages-view` only: not on the runtimepath, not fatal.                                                                          |
 
+Two things to know about the sheets:
+
+- `messages-capture-real` uses the real clipboard and is meant for Windows. On Linux with a Wayland display it is red,
+  because the process guard blocks the `wl-paste` that would save the clipboard; without a display it is skipped.
+- Of the actions of `:Debug neotree` only `status` and `queue-clear` have a sheet. `exit`, `restart`, `backup-list`,
+  `backup-clean`, `dryrun-toggle`, `dryrun-report` and `queue-status` have none.
+
 ## Coverage
 
 Every `lua/debugging/**/*.lua` file with real logic or branching now has a
