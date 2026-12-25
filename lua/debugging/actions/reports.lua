@@ -3,7 +3,7 @@
 ---
 --- Thin formatting layer over `lib.nvim.buf_win_tab.*`: collects the current
 --- buffer / tabpage / window properties and renders them as a notify report.
---- `win` takes an optional window id and defaults to reporting every window.
+--- `win` takes an optional window id and defaults to the current window.
 
 local notify = require("lib.nvim.notify").create("[debugging.actions.reports]")
 

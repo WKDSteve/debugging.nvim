@@ -24,9 +24,9 @@ local M = {}
 ---Parse an optional handle argument (buffer/window id).
 ---
 --- Returns `nil, true` when the argument was omitted (callers treat that as
---- "use the current/all handles"), and `nil, false` when it was present but
+--- "use the current handle"), and `nil, false` when it was present but
 --- not a number — which used to fall through to the same `nil` and silently
---- ignore the typo (`:Debug report win abc` reported *all* windows).
+--- ignore the typo (`:Debug report win abc` reported the current window).
 ---@internal
 ---@param raw string? Raw argument as typed by the user
 ---@return integer? id
