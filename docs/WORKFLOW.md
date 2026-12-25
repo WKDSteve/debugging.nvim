@@ -174,7 +174,7 @@ exist" rather than "it's off." If a category you expect is missing from
 completion, `:Debug health` (or reading `opts.features` back) is the faster
 check than assuming a typo in the command name.
 
-## Keymaps are opt-in and share one prefix
+## Keymaps share one prefix
 
 The seven default keymaps (`<lt>m/n/e/c/f/y/x` — the recent-messages popup as
 non-error / all / errors, capture to file+clipboard, capture to file only, capture to

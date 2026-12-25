@@ -156,8 +156,7 @@ local cfg = require("lib.lua.config").new(DEFAULTS, {
   -- polymorphic: a module name or an already-loaded module table, which must stay that very table
   opaque = { "neotree.quarantine", "neotree.safety" },
   normalize = function(opts, issues)
-    -- Back-compat: a bare `all = true` activates every feature category (it is reported as an
-    -- unknown key as well, which it always was, but it still counts).
+    -- A bare `all = true` activates every feature category.
     want_all = opts.all == true
     local spelled = spell_out_switches(opts)
     local clean, found = sanitize(spelled)
