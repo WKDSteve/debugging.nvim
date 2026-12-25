@@ -82,7 +82,7 @@ local DEFAULTS = {
   -- Views subsystem (keymaps, recent-messages popup, capture).
   views = {
     keymaps = { enable = true, prefix = "<lt>" },
-    capture = true,
+    capture = true, -- false: the :messages capture (<lt>c/f/y, :Debug messages capture) only says it is disabled
     output_dir = nil, -- defaults to stdpath("state")/debug_views inside capture
     -- The <m>/<n>/<e> recent-messages popup (lib.nvim.messages + ui.kit.message_log
     -- when ui.nvim is installed, a static lib.nvim.output.viewer dump otherwise).

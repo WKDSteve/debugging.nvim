@@ -77,7 +77,9 @@ for the sake of the two rare ones.
 
 - **Module:** `views/capture/init.lua`, `views/capture/clipboard/init.lua`
   (delegates to `lib.nvim.cross.copy_to_clipboard`)
-- **Config:** `opts.views.capture`, `opts.views.output_dir`
+- **Config:** `opts.views.capture` (`false` disables the capture: the keys,
+  `:Debug messages capture` and `capture_messages` write nothing and report it),
+  `opts.views.output_dir`
 - **Usercmds:** `:Debug messages capture` (file + clipboard)
 - **Keymaps:** `<lt>c` / `<lt>f` / `<lt>y` — see
   [BINDINGS.md](../BINDINGS.md#default-keymaps)

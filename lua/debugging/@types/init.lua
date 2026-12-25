@@ -5,7 +5,7 @@ require("debugging.views.@types")
 ---@class Dbg.Views.Modules
 ---@field keymaps? Dbg.Views.Keymaps
 ---@field recent? Dbg.Views.Recent
----@field capture? boolean
+---@field capture? boolean # false disables the :messages capture (command, keymaps, Lua API)
 ---@field output_dir? string # Only used if capture=true
 
 -- #####################################################################

@@ -57,7 +57,7 @@ require("debugging").setup({
   },
   views = {
     keymaps  = { enable = true, prefix = "<lt>" },
-    capture  = true,
+    capture  = true,   -- false: <lt>c / <lt>f / <lt>y and :Debug messages capture write nothing and say so
     output_dir = nil,  -- default: stdpath("state")/debug_views
     recent   = {       -- the <lt>m / <lt>n / <lt>e popup, see "Recent-messages popup" below
       window_s = 10, min_entries = 5, order = "newest_last", collapsed_default = true,

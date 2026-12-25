@@ -106,7 +106,7 @@ packer.nvim: >lua
       -- one key per action is also accepted: messages = "<F12>", capture = { "<F9>", "..." },
       -- clear = false (names: docs/configuration.md, "Views keymaps")
       keymaps  = { enable = true, prefix = "<lt>" },
-      capture  = true,
+      capture  = true,   -- false: the :messages capture is disabled
       output_dir = nil,
       recent   = { window_s = 10, min_entries = 5, order = "newest_last",
                    collapsed_default = true, wrap_width = nil },
