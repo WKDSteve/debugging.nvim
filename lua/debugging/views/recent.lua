@@ -296,6 +296,24 @@ local function display_entries(list)
   return out
 end
 
+-- Under the "(no messages)" of a view nothing can ever fill: without a running renderer (noice) `lib.nvim.messages`
+-- does not attach, and `:echomsg`, `vim.notify` and errors are only in `:messages`. Fits the kit's 60-column popup.
+local NOT_RECORDED = "No recorder is attached here (needs noice): see :messages"
+local HINT_NS = vim.api.nvim_create_namespace("debugging_recent_hint")
+
+---@internal
+---Whether the store is empty because nothing writes to it, as opposed to a filter that lets nothing through. A
+---lib.nvim without `status()` cannot tell: false.
+---@param messages table  # lib.nvim.messages
+---@return boolean
+local function not_recorded(messages)
+  if type(messages.status) ~= "function" then
+    return false
+  end
+  local ok, status = pcall(messages.status)
+  return ok and type(status) == "table" and status.count == 0 and not status.attached
+end
+
 ---Open (or focus, if already open) the recent-messages popup for `filter`.
 ---@param filter "all"|"non_error"|"error"
 ---@return nil
@@ -324,10 +342,20 @@ function M.show(filter)
   -- autocmd that fires when the float opens, say) would otherwise be in neither. Entries
   -- park in `pending` until the handle exists; the ones the snapshot already holds are dropped.
   local handle
+  local hint_buf ---@type integer|nil the popup's buffer while it shows the hint
   local pending = {}
   local subscription
   if has_kit then
     subscription = messages.on_message(function(entry)
+      if hint_buf then
+        -- Something records after all, whether this view shows it or not. A message can arrive in a fast event,
+        -- where the buffer must not be touched.
+        local buf = hint_buf
+        hint_buf = nil
+        vim.schedule(function()
+          pcall(vim.api.nvim_buf_clear_namespace, buf, HINT_NS, 0, -1)
+        end)
+      end
       if not level_matches(levels, entry.level) then
         return
       end
@@ -359,6 +387,9 @@ function M.show(filter)
     end
     if #lines == 0 then
       lines = { "(no messages)" }
+      if not_recorded(messages) then
+        lines[2] = NOT_RECORDED
+      end
     end
     -- height floored at 2: lib.nvim.window.tag.find() requires height > 1
     -- strictly, and a sparse snapshot (0-1 entries -- the common case for
@@ -432,6 +463,14 @@ function M.show(filter)
   handle:on_close(function()
     messages.off_message(subscription)
   end)
+
+  -- A virtual line, not a line of the log: the kit redraws and copies its own lines only.
+  if #entries == 0 and #pending == 0 and not_recorded(messages) then
+    hint_buf = handle.surf.bufnr
+    vim.api.nvim_buf_set_extmark(hint_buf, HINT_NS, 0, 0, {
+      virt_lines = { { { NOT_RECORDED, "Comment" } } },
+    })
+  end
 
   -- What arrived while the popup was being built, minus what the snapshot already had.
   local have = {}

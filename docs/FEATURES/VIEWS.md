@@ -26,6 +26,11 @@ popup shows the last `views.recent.window_s` seconds, topped up to at least
 `views.recent.min_entries` entries however old they are, so a quiet minute
 does not open an empty popup.
 
+The store records `:echomsg`, `vim.notify` and errors only while noice runs (or
+`renderer_override` is set); without it only toasts of lib.nvim arrive. A view
+that is empty for that reason says so and points to `:messages`; the line goes
+away with the first message that is recorded.
+
 How it renders depends on [ui.nvim]:
 
 - **With ui.nvim** (`ui.kit.message_log`): live and paginated. The open popup
