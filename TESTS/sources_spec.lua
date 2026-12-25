@@ -68,6 +68,17 @@ return function(H)
   -- Unknown keys are ignored rather than poisoning the option table.
   H.eq(P.parse_args("bogus=1").sort, "source", "parse_args: unknown key ignored")
 
+  -- The command joins its words with a blank, so a directory with a blank arrives as several words.
+  opts = P.parse_args("event=BufEnter root=/srv/My Config/lua qf=true")
+  H.eq(opts.root, "/srv/My Config/lua", "parse_args: root= with a blank in it")
+  H.eq(opts.event, "BufEnter", "parse_args: the key before root= is kept")
+  H.eq(opts.quickfix, true, "parse_args: the key after root= is kept")
+  H.eq(
+    P.parse_args("event=BufEnter stray").event,
+    "BufEnter",
+    "parse_args: a stray word is no value"
+  )
+
   -- The quickfix flag defaults off and is opt-in via qf=true.
   H.eq(P.parse_args("").quickfix, false, "parse_args: quickfix off by default")
   H.eq(P.parse_args("qf=true").quickfix, true, "parse_args: qf=true enables quickfix")

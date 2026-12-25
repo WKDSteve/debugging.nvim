@@ -287,6 +287,26 @@ local function scan_dir(root, by_event, all)
 end
 
 ---@internal
+---The `key=value` pairs of the arguments. The command joins its words with a blank, so words without a key right behind
+---`root=` are the rest of a directory name with a blank in it.
+---@param args string
+---@return { [1]: string, [2]: string }[]
+local function key_values(args)
+  local pairs_ = {}
+  local root = nil
+  for word in args:gmatch("%S+") do
+    local key, val = word:match("^(%w+)=(.+)$")
+    if key then
+      pairs_[#pairs_ + 1] = { key, val }
+      root = key == "root" and pairs_[#pairs_] or nil
+    elseif root then
+      root[2] = root[2] .. " " .. word
+    end
+  end
+  return pairs_
+end
+
+---@internal
 ---@param args string
 ---@return Dbg.Autocmds.SourceOpts
 local function parse_args(args)
@@ -300,7 +320,8 @@ local function parse_args(args)
     refresh = false,
     quickfix = false,
   }
-  for key, val in (args or ""):gmatch("(%w+)=([^%s]+)") do
+  for _, pair in ipairs(key_values(args or "")) do
+    local key, val = pair[1], pair[2]
     if key == "event" then
       opts.event = val
     elseif key == "sort" then
