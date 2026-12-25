@@ -18,6 +18,9 @@ local M = {}
 ---@type string  Default capture directory: dumps are debug state, not files of the user's config repository
 M.base_dir = vim.fn.stdpath("state") .. "/debug_views"
 
+---@type boolean  `views.capture = false` switches the capture off (set by `debugging.views.setup()`)
+M.enabled = true
+
 ---@internal
 ---@param s string
 ---@return string
@@ -354,11 +357,6 @@ function M.capture_messages(opts, on_done)
   local save_file = opts.save_file ~= false
   local clipboard = opts.clipboard ~= false
 
-  local dir, logfile = resolve_paths()
-  if debug then
-    notify.debug(("DebugViews: dir=%s\nlog=%s"):format(dir, logfile))
-  end
-
   ---@param success boolean
   ---@param content string|nil
   ---@param detail string
@@ -368,6 +366,15 @@ function M.capture_messages(opts, on_done)
       return
     end
     return success, content, detail
+  end
+
+  if not M.enabled then
+    return answer(false, nil, "capture is disabled (views.capture = false)")
+  end
+
+  local dir, logfile = resolve_paths()
+  if debug then
+    notify.debug(("DebugViews: dir=%s\nlog=%s"):format(dir, logfile))
   end
 
   local ok_capture, messages, source = capture_messages_raw(debug)

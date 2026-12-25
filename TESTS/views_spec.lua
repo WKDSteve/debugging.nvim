@@ -56,6 +56,63 @@ return function(H)
       capture.base_dir = orig_base_dir
     end
 
+    -- ========================================================== views.capture=false
+
+    do
+      -- the clipboard is faked: the spec starts no external program and leaves the clipboard alone
+      local CLIP = "debugging.views.capture.clipboard"
+      local names = { CLIP, "debugging.views.capture", "debugging.views" }
+      local saved = {}
+      for _, name in ipairs(names) do
+        saved[name] = package.loaded[name]
+        package.loaded[name] = nil
+      end
+      local copies = 0
+      package.loaded[CLIP] = function(_, _, on_done)
+        copies = copies + 1
+        if on_done then
+          on_done(true)
+        end
+        return true
+      end
+
+      local views = require("debugging.views")
+      local capture = require("debugging.views.capture")
+      local dir = vim.fs.normalize(vim.fn.tempname())
+      capture.base_dir = dir
+      vim.cmd("echomsg 'views-spec message'")
+
+      views.setup({ capture = false })
+      local ok_off, content, detail = capture.capture_messages({})
+      H.eq(ok_off, false, "capture=false: nothing is captured")
+      H.eq(content, nil, "capture=false: no content is returned")
+      H.match(detail or "", "views%.capture = false", "capture=false: the reason is given")
+      local async_ok, async_detail
+      capture.capture_messages({}, function(ok_cb, _, detail_cb)
+        async_ok, async_detail = ok_cb, detail_cb
+      end)
+      H.eq(async_ok, false, "capture=false: the callback form reports it too")
+      H.match(async_detail or "", "views%.capture = false", "capture=false: callback reason")
+      views.messages_capture()
+      H.eq(copies, 0, "capture=false: the clipboard is not written")
+      H.eq(vim.fn.isdirectory(dir), 0, "capture=false: no capture file or directory")
+
+      views.setup({})
+      local ok_on = capture.capture_messages({})
+      H.eq(ok_on, true, "capture unset: captures as before")
+      H.eq(copies, 1, "capture unset: the clipboard is written")
+      H.eq(
+        #vim.fn.glob(dir .. "/messages-*.log", true, true),
+        1,
+        "capture unset: the file is written"
+      )
+
+      vim.fn.delete(dir, "rf")
+      for _, name in ipairs(names) do
+        package.loaded[name] = saved[name]
+      end
+    end
+
     -- =================================================================== display
 
     do

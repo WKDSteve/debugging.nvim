@@ -42,6 +42,8 @@ function M.setup(opts)
 
   _recent_cfg = vim.tbl_extend("force", {}, DEFAULT_RECENT, opts.recent or {})
 
+  capture.enabled = opts.capture ~= false
+
   if opts.capture and opts.output_dir then
     capture.base_dir = opts.output_dir
   end
