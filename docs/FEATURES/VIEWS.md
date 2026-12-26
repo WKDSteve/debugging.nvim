@@ -66,7 +66,8 @@ section.
 
 ## Capture to file, to clipboard, or both
 
-`capture_messages` writes the current `:messages` output to a timestamped file
+`capture_messages` writes the message history (Noice's when Noice is installed,
+`:messages` otherwise) to a timestamped file
 under `opts.views.output_dir` (default: `stdpath("state")/debug_views`),
 copies it to the clipboard, or does both.
 

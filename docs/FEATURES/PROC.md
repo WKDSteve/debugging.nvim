@@ -26,7 +26,8 @@ plugin or config line triggered it.
 
 Opens a terminal split running a bundled PowerShell script
 (`scripts/watch-nvim-procs.ps1`) that polls the Win32 process tree and reports
-every child process of this Neovim instance with its start time and lifetime,
+every process below any running `nvim` (this instance included, other
+instances too) with its start time and lifetime,
 sorted by lifetime once stopped. This is the layer that catches what the tracer
 structurally cannot: LSP-server subprocesses and any other spawn that never
 goes through `vim.fn.*` or `vim.system` at all.
@@ -35,6 +36,10 @@ goes through `vim.fn.*` or `vim.system` at all.
 - **Usercmds:** `:Debug proc watch [seconds]`
 
 ## Limits
+
+`jobstart` and `vim.system` calls are logged when the process exits, and
+`vim.system` only when it was given an `on_exit` callback: a blocking
+`vim.system(...):wait()` without one does not appear in the log.
 
 The tracer only sees calls through the exact API tables it wraps. A plugin that
 did `local system = vim.fn.system` at its own load time, before `proc start`

@@ -15,7 +15,7 @@ Two complementary layers:
    was slow, but *which plugin/config line* triggered it.
 2. **`proc watch [seconds]`** (Windows only) — opens a terminal split running
    a bundled PowerShell script that polls the Win32 process tree and reports
-   every child process of this Neovim instance with its start time and
+   every process below any running `nvim` (this instance included) with its start time and
    lifetime. This is the layer that catches what `proc_trace` structurally
    cannot: LSP-server subprocesses and any other spawn that never goes
    through `vim.fn.*`/`vim.system`.
@@ -29,7 +29,7 @@ Typical session:
 :Debug proc log              " inspect entries + tracebacks
 ```
 
-Or, to see literally every child process regardless of how it was spawned:
+Or, to see literally every process below `nvim`, regardless of how it was spawned:
 
 ```vim
 :Debug proc watch 60
@@ -37,7 +37,8 @@ Or, to see literally every child process regardless of how it was spawned:
 " Ctrl+C in the terminal split once the freeze is over → sorted-by-lifetime summary
 ```
 
-**Limits:** `proc_trace` only sees calls through the exact API tables
+**Limits:** `vim.system` calls are only logged when they have an `on_exit`
+callback (a blocking `vim.system(...):wait()` is not in the log), and `proc_trace` only sees calls through the exact API tables
 it wraps — a plugin that cached `local system = vim.fn.system` before
 `proc start` ran bypasses it (start as early as possible, ideally the first
 line of `init.lua`, to minimize this). `proc watch` has no bundled

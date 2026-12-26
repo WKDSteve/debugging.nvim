@@ -12,7 +12,7 @@ Then pick a category and an action:
 :Debug messages show       " popup of the recent messages (live with ui.nvim)
 :Debug autocmds all        " combined sources-vs-runtime view, and the diff
 :Debug report buf          " buffer report
-:Debug proc start 200      " log every system()/jobstart call over 200ms
+:Debug proc start 200      " log system()/jobstart durations, tracebacks from 200ms
 ```
 
 Verify your setup any time with:

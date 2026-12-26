@@ -24,7 +24,7 @@ table below — so moving one does not mean moving all seven. See
 | `<lt>c` | n | `capture` | Capture `:messages` to file + clipboard |
 | `<lt>f` | n | `capture_file` | Capture `:messages` to file only |
 | `<lt>y` | n | `capture_clipboard` | Capture `:messages` to clipboard only |
-| `<lt>x` | n | `clear` | Close all debug view windows |
+| `<lt>x` | n | `clear` | Close the recent-messages popups |
 
 Two more `q`/`<Esc>` keymaps exist outside this table, both buffer-local and
 not user-configurable: one inside the bare `:Debug` overview float
@@ -41,7 +41,7 @@ by `config.features.*`.
 | command | desc |
 | --- | --- |
 | `:Debug` | Overview of enabled categories |
-| `:Debug messages show\|capture\|clear` | Recent-messages popup, non-error entries (same as `<lt>m`) / capture `:messages` (file+clipboard) / close debug windows |
+| `:Debug messages show\|capture\|clear` | Recent-messages popup, non-error entries (same as `<lt>m`) / capture `:messages` (file+clipboard) / close the recent-messages popups |
 | `:Debug noice all\|errors` | Recent-messages popup, unfiltered / errors only (same as `<lt>n` / `<lt>e`; the category keeps its old name, Noice is not required) |
 | `:Debug report buf\|tab\|win [id]` | Buffer / tab / window report to `:messages` |
 | `:Debug autocmds runtime [event] [pat]` | Live `nvim_get_autocmds()` view |
@@ -52,14 +52,14 @@ by `config.features.*`.
 | `:Debug inspect tab [tabnr]` | Inspect a tab page's windows and their buffers |
 | `:Debug cursor state` | Print cursor / window / buffer state |
 | `:Debug dump [varname]` | Recursively dump a global Lua var (or word under cursor) |
-| `:Debug keylogger start [file]\|stop` | Log keys pressed in the current terminal buffer (optionally append to a file). `[file]` gets path completion — the file need not exist yet; the directory part completes on the way there. |
+| `:Debug keylogger start [file]\|stop` | Log keys pressed in the current buffer, meant for a terminal buffer (optionally append to a file). `[file]` gets path completion — the file need not exist yet; the directory part completes on the way there. |
 | `:Debug indent show` | Print indentation-related buffer options |
 | `:Debug indent treesitter [true\|false]` | Prefer Tree-sitter indent, or turn cindent/smartindent on with false |
 | `:Debug markdown inline` | Gather markdown inline-highlight debug info |
 | `:Debug markdown log` | Open the most recent markdown debug log |
 | `:Debug module reload` | Reload the Lua module of the current buffer |
 | `:Debug proc start [threshold_ms]\|stop\|status\|log` | In-process tracer for `system()`/`jobstart` calls: log durations, plus a full Lua traceback for calls at or above the threshold (default 200ms) |
-| `:Debug proc watch [seconds]` | (Windows) external process-tree watcher — every child process of this Neovim instance, however it was spawned |
+| `:Debug proc watch [seconds]` | (Windows) external process-tree watcher — every process below any running `nvim`, this instance included, however it was spawned |
 | `:Debug performance startup [runs]` | Benchmark startup time and list the slowest sourced scripts |
 | `:Debug neotree status\|exit\|restart\|backup-list\|backup-clean\|dryrun-toggle\|dryrun-report\|queue-status\|queue-clear` | Opt-in Neo-tree safety bridge (needs `features.neotree = true`) |
 | `:Debug filetree watchers\|quarantine\|handles` | What the own tree of filetree.nvim holds on the disk: the `fs_event` handles with their askers and the event counters, the folders quarantined / changed / being read, and what is kept open and which folders that covers. Read from `require("filetree").fs_state()`; says so when filetree.nvim is not loaded or the own tree is not the active backend |
