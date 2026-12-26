@@ -56,11 +56,13 @@ require("debugging").setup({})
 1. Implement it as a module that returns data, and keep the rendering separate —
    a report that returns a table can be tested; one that writes to a buffer
    cannot.
-2. Add a feature flag in `lua/debugging/config/`, defaulting to whether its
-   prerequisite is actually present.
-3. Register the route in `lua/debugging/bindings/`, behind that flag, with
-   completion for its arguments.
-4. Teach `health.lua` to say why the category is off, when it is off.
+2. Add a feature flag to `lua/debugging/config/DEFAULTS.lua` (a static boolean)
+   and to the known keys in `lua/debugging/config/init.lua`.
+3. Register the category in `lua/debugging/commands.lua` (`build_registry` and
+   the order list in `enabled_categories`), with its argument completion in
+   `command_args.lua` and its description in `command_descs.lua`;
+   `bindings/usercmds.lua` builds the routes from that registry.
+4. If it has a prerequisite, make `health.lua` report when it is missing.
 5. Add a spec under `TESTS/`, including the case where the prerequisite is
    missing.
 6. Document it in [`commands.md`](commands.md), the matching page under

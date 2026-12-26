@@ -183,7 +183,7 @@ an error/notification.
 messages ~
   `show`     Recent-messages popup, non-error entries (<lt>m).
   `capture`  Capture :messages to a file and the clipboard.
-  `clear`    Close all debug windows (<lt>x).
+  `clear`    Close the recent-messages popups (<lt>x).
 
 noice ~
   `all`      Recent-messages popup, unfiltered (<lt>n).
@@ -250,7 +250,7 @@ dump ~
                cursor when no name is given.
 
 keylogger ~
-  `start [file]`  Log keys pressed in the current terminal buffer. With a file
+  `start [file]`  Log keys pressed in the current (terminal) buffer. With a file
                   argument (or `terminals.keylogger.logfile` set) the keys are
                   also appended to that file for later review.
   `stop`          Stop logging.
@@ -263,7 +263,7 @@ keylogger ~
   WARNING: every key in that terminal is captured, including what you type
   at a `sudo`, `ssh` or `gpg` prompt. A password prompt is just more
   keystrokes here -- the masking you see on screen happens after this reads
-  them. The logfile is created 0600; notify-only mode is not safer, it puts
+  them. The logfile is set to 0600 (no effect on Windows); notify-only mode is not safer, it puts
   the same keys in |:messages|. Stop the logger before authenticating.
 
 indent ~
@@ -295,8 +295,8 @@ proc ~
   `log`                   Open the log in a scratch tab.
   `watch [seconds]`       (Windows only) Open a terminal split running the
                           bundled scripts/watch-nvim-procs.ps1: polls the
-                          Win32 process tree and reports every child process
-                          of this Neovim instance with start time + lifetime.
+                          Win32 process tree and reports every process below any
+                          running nvim with start time + lifetime.
                           Catches spawns proc_trace cannot see (LSP servers,
                           any C-internal spawn).
 
@@ -364,7 +364,7 @@ Typical session: >
   :Debug proc log
 <
 
-Or to see every child process regardless of how it was spawned: >
+Or to see every process below nvim regardless of how it was spawned: >
 
   :Debug proc watch 60
   " ... reproduce the freeze in this same Neovim instance ...
@@ -372,6 +372,8 @@ Or to see every child process regardless of how it was spawned: >
 <
 
 LIMITS ~
+`vim.system` calls are only logged when they have an `on_exit` callback (a
+blocking `vim.system(...):wait()` is not in the log).
 `proc_trace` only sees calls through the exact API tables it wraps — a
 plugin that cached a local reference (`local system = vim.fn.system`) before
 `proc start` ran bypasses it; start as early as possible (ideally the first

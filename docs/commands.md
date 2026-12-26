@@ -8,14 +8,14 @@ prose, with the reasoning behind each part.
 
 | Category | Actions | What it does |
 |---|---|---|
-| `messages` | `show` · `capture` · `clear` | Recent-messages popup, non-error entries / capture `:messages` (file + clipboard) / close debug windows |
+| `messages` | `show` · `capture` · `clear` | Recent-messages popup, non-error entries / capture `:messages` (file + clipboard) / close the recent-messages popups |
 | `noice` | `all` · `errors` | Recent-messages popup, unfiltered / errors only (the name is kept for compatibility; Noice is not required) |
 | `report` | `buf` · `tab` · `win [id]` | Print buffer / tab / window reports to `:messages` |
 | `autocmds` | `runtime [event] [pat]` · `sources [args]` · `all [args]` | Live `nvim_get_autocmds` view · static source-code audit · combined sources-vs-runtime view |
 | `inspect` | `buffer [bufnr]` · `window [winid]` · `tab [tabnr]` | Inspect buffer / window / tab scoped options and state |
 | `cursor` | `state` | Print cursor / window / buffer state |
 | `dump` | `[varname]` | Recursively dump a global Lua var (or word under cursor) |
-| `keylogger` | `start [file]` · `stop` | Log keys pressed in the current terminal buffer (optionally to a file) |
+| `keylogger` | `start [file]` · `stop` | Log keys pressed in the current buffer, meant for a terminal buffer (optionally to a file) |
 | `indent` | `show` · `treesitter [true\|false]` | Print indent options / prefer Tree-sitter indent |
 | `markdown` | `inline` · `log` | Gather markdown inline-highlight debug info / open the log |
 | `module` | `reload` | Reload the Lua module of the current buffer |
@@ -44,7 +44,7 @@ prose, with the reasoning behind each part.
 :Debug inspect tab 2            " inspect tab page #2 (windows + buffers)
 :Debug cursor state             " cursor / window / buffer state
 :Debug dump my_global           " dump a global var (or word under cursor)
-:Debug keylogger start          " log keys in the current terminal buffer
+:Debug keylogger start          " log keys in the current (terminal) buffer
 :Debug keylogger start ~/keys.log  " …and also append them to a file
 :Debug indent treesitter false  " turn cindent/smartindent on
 :Debug markdown inline          " gather markdown inline-highlight debug

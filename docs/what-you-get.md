@@ -12,7 +12,7 @@ worth knowing on day one:
 | `:Debug autocmds all` | Registry versus what the source claims to register, plus the diff |
 | `:Debug report buf` | A table of the listed buffers: number, filetype, modified flag, name |
 | `:Debug dump my_global` | A recursive dump of a Lua value, or the word under the cursor |
-| `:Debug proc start 200` | Log every `system()`/`jobstart` call over 200 ms |
+| `:Debug proc start 200` | Log `system()`/`jobstart` call durations, with a traceback from 200 ms |
 | `:Debug module reload` | Reload the current buffer's Lua module without restarting |
 | `:Debug health` | `:checkhealth debugging` |
 

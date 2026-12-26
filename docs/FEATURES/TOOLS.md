@@ -24,9 +24,8 @@ and tab page inspection of options and state; a cursor/window/buffer state
 printer; and a recursive dumper for any global Lua value, or the word under the
 cursor when no name is given.
 
-Where `report` prints once, `inspect` opens a proper scoped view — reach for it
-when you are comparing values across buffers or windows rather than capturing
-one.
+Both print to `:messages` and neither opens a window: `report` gives the
+snapshot of all of them, `inspect` the scoped options and state of one.
 
 - **Module:** `tools/buffer_inspector/init.lua` (`M.inspect`, `M.window`,
   `M.tab`), `tools/cursor/state.lua` (`M.print`), `tools/vardump/init.lua`
@@ -38,7 +37,8 @@ one.
 
 ## Terminal keylogger
 
-Logs the keys pressed inside the current terminal buffer. With no logfile
+Logs the keys pressed inside the current buffer, meant for a terminal buffer (the
+buffer type is not checked); leaving that buffer stops the logger. With no logfile
 configured it only notifies as they are pressed; give it a path — in `setup()`
 or as an argument — and it appends to disk instead, for a record that outlives
 the session. `~` and environment variables are expanded, and the command
@@ -53,8 +53,10 @@ argument overrides the configured default for that run only.
 
 ## Indent diagnostics
 
-Prints the current buffer's indentation-related options, and can force
-Tree-sitter-driven indent on or restore `cindent`/`smartindent`.
+Prints the current buffer's indentation-related options. `treesitter true` turns
+`cindent`/`smartindent` off, so that an already configured Tree-sitter
+`indentexpr` takes over (the command sets no `indentexpr` itself);
+`treesitter false` turns both back on.
 
 - **Module:** `nvim_options/indent_helpers.lua`
 - **Config:** `opts.features.nvim_options`

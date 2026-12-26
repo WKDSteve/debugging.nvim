@@ -42,7 +42,8 @@ what `proc watch` is for:
 " reproduce the freeze in this same instance, Ctrl+C when done
 ```
 
-It reports every child process regardless of how it was spawned, sorted by
+It reports every process below any running `nvim` (this instance included)
+regardless of how it was spawned, sorted by
 lifetime once you stop it. On Linux/macOS there's no bundled equivalent —
 `pstree -p <nvim_pid>` or a `watch`-looped `ps` covers the same ground.
 Running both together (`proc start` for the "which line" answer,
@@ -81,9 +82,9 @@ typically from another plugin) made visible instead of silently absent.
 
 `:Debug report buf|tab|win [id]` prints straight to `:messages` — fastest
 path when you just need to paste a snapshot somewhere (an issue, a chat) or
-glance and move on. `:Debug inspect buffer|window|tab [id]` opens a proper
-scoped view of options and state — reach for it when you're actually
-comparing values across buffers/windows, not just capturing one. Both
+glance and move on. `:Debug inspect buffer|window|tab [id]` prints the
+scoped options and state of one of them to `:messages` — reach for it when
+you're actually comparing values across buffers/windows. Both
 accept an explicit id (`report win 1000`, `inspect tab 2`) — omit it for
 "the current one".
 
@@ -144,7 +145,7 @@ file means re-starting the logger, not recovering what was already typed.
 including what you type at a `sudo`, `ssh` or `gpg` prompt — a password
 prompt is just more keystrokes as far as this is concerned, and the
 masking you see happens after the logger has already read them. The
-logfile is created `0600`, and notify-only mode is *not* the safer choice:
+logfile is set to `0600` (without effect on Windows), and notify-only mode is *not* the safer choice:
 it puts the same keys into `:messages`. Stop the logger before
 authenticating, or authenticate in a different terminal.
 

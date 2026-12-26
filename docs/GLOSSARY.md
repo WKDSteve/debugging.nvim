@@ -19,7 +19,7 @@ read more. How to use the commands is in [commands.md](commands.md).
 | **Report / inspect** | `report` prints a snapshot of the listed buffers, the tabs or the windows; `inspect` shows the scoped options and state of one buffer, window or tab page. | [TOOLS.md](FEATURES/TOOLS.md) |
 | **Runtime, sources, all** | Three views of autocommands: registered right now, found in the source tree (static scan), and both compared. | [AUTOCMDS.md](FEATURES/AUTOCMDS.md) |
 | **Tracer** (`proc start`) | Wraps Neovim's `system`, `vim.system` and `jobstart` calls and logs their duration, with a Lua traceback for slow ones. It does not see processes started any other way. | [PROC.md](FEATURES/PROC.md#in-process-tracer-proc-startstopstatuslog) |
-| **Watcher** (`proc watch`) | A bundled PowerShell script that lists the child processes of this Neovim from outside. Windows only. | [PROC.md](FEATURES/PROC.md#external-process-tree-watcher-proc-watch-windows) |
+| **Watcher** (`proc watch`) | A bundled PowerShell script that lists, from outside, the processes below any running `nvim`. Windows only. | [PROC.md](FEATURES/PROC.md#external-process-tree-watcher-proc-watch-windows) |
 | **Keylogger** | `:Debug keylogger` records the keys pressed in one terminal buffer, passwords typed there included. | [TOOLS.md](FEATURES/TOOLS.md#terminal-keylogger) |
 | **Module reload** | Unloads and requires again the Lua module of the current buffer, only that one. | [TOOLS.md](FEATURES/TOOLS.md#module-reload) |
 | **Startup benchmark** | Starts a separate headless Neovim with `--startuptime` and reports the total and the slowest scripts. | [TOOLS.md](FEATURES/TOOLS.md#startup-benchmark) |
