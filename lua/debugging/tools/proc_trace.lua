@@ -145,6 +145,9 @@ function M.watch(args)
     script,
     "-Seconds",
     tostring(seconds),
+    -- without it the script reports the children of every Neovim on the machine
+    "-RootPid",
+    tostring(vim.fn.getpid()),
   }
   -- `jobstart({ term = true })` replaces the deprecated `termopen`, but only
   -- exists from 0.11, the plugin's minimum. Older versions still fall

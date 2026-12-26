@@ -21,6 +21,10 @@
     2. Start nvim in a SECOND window and wait for the freeze.
     3. After the freeze, Ctrl+C here -> summary (sorted by lifetime).
 
+.PARAMETER RootPid
+  Report only the descendants of this process. `:Debug proc watch` passes the
+  PID of the Neovim instance it runs in; 0 (default) watches every Neovim,
+  for the manual use above.
 .PARAMETER Seconds
   How long to observe (default 120). Ctrl+C ends it early.
 .PARAMETER IntervalMs
@@ -28,7 +32,8 @@
 #>
 param(
   [int]$Seconds    = 120,
-  [int]$IntervalMs = 150
+  [int]$IntervalMs = 150,
+  [int]$RootPid    = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,7 +51,11 @@ function Test-DescendsFromNvim {
   while ($cur -and $depth -lt 40) {
     $p = $Procs[$cur]
     if (-not $p) { return $false }
-    if ($p.Name -match '^(nvim|nvim-qt)(\.exe)?$') { return $true }
+    if ($RootPid) {
+      # an ancestor, not the process itself: the instance is not its own child
+      if ([int]$p.ParentProcessId -eq $RootPid) { return $true }
+    }
+    elseif ($p.Name -match '^(nvim|nvim-qt)(\.exe)?$') { return $true }
     $cur = [int]$p.ParentProcessId
     $depth++
   }

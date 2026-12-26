@@ -216,8 +216,9 @@ return function(H)
     local user_buf = H.scratch("watch_spec.txt")
     vim.api.nvim_buf_set_lines(user_buf, 0, -1, false, { "user text" })
     vim.bo[user_buf].modified = false
-    local job_buf, job_lines
-    local function fake_job()
+    local job_buf, job_lines, job_cmd
+    local function fake_job(cmd)
+      job_cmd = cmd
       job_buf = vim.api.nvim_get_current_buf()
       job_lines = vim.api.nvim_buf_get_lines(job_buf, 0, -1, false)
       return 1
@@ -236,6 +237,8 @@ return function(H)
     H.ok(job_buf ~= nil, "proc_trace.watch: starts the watcher job")
     H.ok(job_buf ~= user_buf, "proc_trace.watch: the job does not take over the user's buffer")
     H.eq_list(job_lines, { "" }, "proc_trace.watch: the job's buffer is empty")
+    local args = table.concat(job_cmd or {}, " ")
+    H.match(args, "-RootPid " .. vim.fn.getpid(), "proc_trace.watch: watches this instance only")
     vim.cmd("close")
   end)
 
