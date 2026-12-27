@@ -287,6 +287,9 @@ module ~
              Lua module that corresponds to the current buffer, then re-require
              it. The buffer must be a .lua file inside a `lua/` directory on
              the runtimepath; the module name is derived from the file path.
+             `require` takes the first file of that name on its path: when that
+             is not the copy that was running, or not the buffer's file, the
+             message names the file that was loaded.
 
              Example: while editing `lua/myplugin/feature.lua` >
                :Debug module reload   " → reloads "myplugin.feature"

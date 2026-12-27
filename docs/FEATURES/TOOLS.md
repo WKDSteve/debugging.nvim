@@ -89,6 +89,13 @@ iterating on a plugin's own source without restarting Neovim — with the limit
 that it clears only that one module, so anything that already holds a local
 reference to the old table keeps running against stale code.
 
+`require` takes the first file of that name on its path, which need not be the
+file of the buffer (a plugin that is installed and also open in a checkout or a
+worktree). So `Reloaded` is only said for the copy that was running before;
+every other case names the file that was loaded, and warns when it is not the
+buffer's. A module without a function of its own (a table of data) does not tell
+where it came from: there `Reloaded` means the buffer's file was loaded.
+
 - **Module:** `actions/module_reload.lua`
 - **Config:** `opts.features.module_reload`
 - **Usercmds:** `:Debug module reload`

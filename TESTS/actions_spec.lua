@@ -45,6 +45,7 @@ return function(H)
     )
     H.ok(real_path ~= "", "module_reload: fixture module is on the runtimepath")
     H.scratch(real_path)
+    require("debugging.tools.vardump")
     reset()
     module_reload.reload_current()
     H.match(
@@ -53,6 +54,84 @@ return function(H)
       "module_reload: a real module reloads successfully"
     )
     H.ok(package.loaded["debugging.tools.vardump"] ~= nil, "module_reload: module is loaded again")
+
+    -- Two copies of one module: "Reloaded" is said only for the copy that was running before, else the one that was
+    -- loaded is named. `require` takes the first on the runtimepath, whichever file the buffer holds.
+    local root = vim.fs.normalize(vim.fn.tempname())
+    local copy_a, copy_b = root .. "/copy_a", root .. "/copy_b"
+    local files = {}
+    for dir, value in pairs({ [copy_a] = "a", [copy_b] = "b" }) do
+      H.tmpfile("lua/dbg_copy_mod.lua", {
+        "local M = {}",
+        ("function M.which() return %q end"):format(value),
+        "return M",
+      }, dir)
+      H.tmpfile("lua/dbg_data_mod.lua", { ("return { value = %q }"):format(value) }, dir)
+    end
+    files.a = copy_a .. "/lua/dbg_copy_mod.lua"
+    files.b = copy_b .. "/lua/dbg_copy_mod.lua"
+
+    local function has(part)
+      return last():find(part, 1, true) ~= nil
+    end
+    local function level()
+      return seen[#seen] and seen[#seen].level
+    end
+    local function reload(path)
+      H.scratch(nil)
+      vim.cmd("edit " .. vim.fn.fnameescape(path))
+      reset()
+      module_reload.reload_current()
+    end
+
+    local saved_rtp = vim.o.runtimepath
+    local ok_copies, err_copies = pcall(function()
+      vim.opt.rtp:append(copy_a)
+
+      reload(files.b)
+      H.ok(not has("Reloaded"), "copies: a module that was not loaded is not reloaded: " .. last())
+      H.ok(has("copy_a/lua/dbg_copy_mod.lua"), "copies: the loaded file is named: " .. last())
+      H.ok(has("it was not loaded before"), "copies: and that it was not loaded: " .. last())
+
+      reload(files.b)
+      H.ok(has("✓ Reloaded: dbg_copy_mod from "), "copies: the running copy again: " .. last())
+      H.ok(has("copy_a/lua/dbg_copy_mod.lua"), "copies: which one is named: " .. last())
+      H.ok(has("not the file of this buffer"), "copies: it is not the buffer's: " .. last())
+      H.eq(level(), vim.log.levels.WARN, "copies: another file than the buffer's warns")
+
+      vim.opt.rtp:prepend(copy_b)
+      reload(files.b)
+      H.eq(require("dbg_copy_mod").which(), "b", "copies: now the other copy is loaded")
+      H.ok(not has("Reloaded"), "copies: another copy than the running one: " .. last())
+      H.ok(has("copy_b/lua/dbg_copy_mod.lua"), "copies: the loaded one is named: " .. last())
+      H.match(
+        last(),
+        "the copy running before came from .*copy_a/lua/dbg_copy_mod%.lua",
+        "copies: and the one that ran"
+      )
+      H.eq(level(), vim.log.levels.WARN, "copies: a change of copy warns")
+
+      reload(files.b)
+      H.match(last(), "✓ Reloaded: dbg_copy_mod$", "copies: the buffer's copy again")
+      H.eq(level(), vim.log.levels.INFO, "copies: the plain case is no warning")
+
+      -- A table of data does not tell where it came from: then the buffer's file decides.
+      vim.o.runtimepath = saved_rtp
+      vim.opt.rtp:append(copy_a)
+      require("dbg_data_mod")
+      reload(copy_a .. "/lua/dbg_data_mod.lua")
+      H.match(last(), "✓ Reloaded: dbg_data_mod$", "data module: the buffer's file is loaded")
+      reload(copy_b .. "/lua/dbg_data_mod.lua")
+      H.ok(not has("Reloaded"), "data module: another file than the buffer's: " .. last())
+      H.ok(has("copy_a/lua/dbg_data_mod.lua"), "data module: the loaded one is named: " .. last())
+    end)
+    vim.o.runtimepath = saved_rtp
+    package.loaded["dbg_copy_mod"], package.loaded["dbg_data_mod"] = nil, nil
+    vim.cmd("silent! %bwipeout!")
+    vim.fn.delete(root, "rf")
+    if not ok_copies then
+      error(err_copies, 0)
+    end
 
     -- ============================================================ neotree_safety
 
