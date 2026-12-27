@@ -95,7 +95,9 @@ reports the total startup time — optionally averaged over N runs — plus the
 slowest sourced scripts. Each measurement runs in its own subprocess and quits
 immediately, so it has no effect on the current session. Averaging is the
 version worth running: run-to-run jitter on a real machine makes a single
-sample a weak answer to "did that config change help".
+sample a weak answer to "did that config change help". The report opens when the
+last run ends: typing at that moment keeps the cursor where it is, and from the
+command-line window the report comes as a notification.
 
 - **Module:** `tools/startup.lua` (`M.parse`, `M.startup`)
 - **Config:** `opts.features.performance` (default `true`)
