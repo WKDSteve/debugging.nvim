@@ -29,6 +29,10 @@ Typical session:
 :Debug proc log              " inspect entries + tracebacks
 ```
 
+If the freeze ended in a restart, run `:Debug proc log` before the next
+`proc start`: it opens the log of the earlier session, which `proc start` would
+write over.
+
 Or, to see literally every process below `nvim`, regardless of how it was spawned:
 
 ```vim

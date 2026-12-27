@@ -298,7 +298,8 @@ proc ~
                           lib.nvim.system.proc_trace.
   `stop`                  Restore the original functions.
   `status`                Print whether tracing is active + the log path.
-  `log`                   Open the log in a scratch tab.
+  `log`                   Open the log in a scratch tab. Before a `start` in
+                          this session: the log of the earlier session.
   `watch [seconds]`       (Windows only) Open a terminal split running the
                           bundled scripts/watch-nvim-procs.ps1: polls the
                           Win32 process tree and reports every process below any

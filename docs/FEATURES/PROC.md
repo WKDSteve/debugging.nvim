@@ -16,6 +16,10 @@ crosses a threshold (default 200 ms), a full Lua stack traceback. The
 traceback is the point: it names not just *that* something was slow but which
 plugin or config line triggered it.
 
+The log is `stdpath("state")/proc_trace.log`; `proc start` writes it anew. In a
+session that has not started the tracer (after a restart, say) `proc log` opens
+the log of the earlier session.
+
 - **Module:** `tools/proc_trace.lua` (delegates to
   `lib.nvim.system.proc_trace`)
 - **Config:** `opts.features.proc_trace`
