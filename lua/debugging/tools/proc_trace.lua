@@ -90,9 +90,18 @@ function M.open_log()
     return
   end
   local path = trace.log_path()
+  local earlier = not path
+  if earlier then
+    -- Not started in this session. The log of an earlier one (a freeze that ended in a restart) is still at the
+    -- tracer's default place, and `proc start` would write over it: open it, do not ask for a start.
+    path = vim.fn.stdpath("state") .. "/proc_trace.log"
+  end
   if not path or vim.fn.filereadable(path) == 0 then
     notify.warn("no proc_trace log yet — run `:Debug proc start` first")
     return
+  end
+  if earlier then
+    notify.info("log of an earlier session (`:Debug proc start` replaces it)")
   end
   vim.cmd("tabnew")
   require("lib.nvim.buffer.open_literal")(path, { mods = { silent = true } })

@@ -226,6 +226,37 @@ return function(H)
     vim.cmd("tabclose")
     vim.fn.delete(log_path)
 
+    -- open_log() in a session that has not started the tracer: the log of the earlier session is opened. Asking
+    -- for `proc start` there would write over it.
+    local state_dir = vim.fs.normalize(vim.fn.tempname())
+    vim.fn.mkdir(state_dir, "p")
+    vim.fn.writefile({ "slow call of the session before" }, state_dir .. "/proc_trace.log")
+    local orig_stdpath = vim.fn.stdpath
+    vim.fn.stdpath = function(what)
+      return what == "state" and state_dir or orig_stdpath(what)
+    end
+    package.loaded["lib.nvim.system.proc_trace"].log_path = function()
+      return nil
+    end
+    reset()
+    tabs_before = #vim.api.nvim_list_tabpages()
+    local opened, open_err = pcall(proc_trace.open_log)
+    vim.fn.stdpath = orig_stdpath
+    H.ok(opened, "proc_trace.open_log: earlier log: " .. tostring(open_err))
+    H.eq(
+      #vim.api.nvim_list_tabpages(),
+      tabs_before + 1,
+      "proc_trace.open_log: opens the earlier log"
+    )
+    H.eq(
+      vim.api.nvim_buf_get_lines(0, 0, -1, false)[1],
+      "slow call of the session before",
+      "proc_trace.open_log: the earlier log's text"
+    )
+    H.match(last(), "earlier session", "proc_trace.open_log: says it is not of this session")
+    vim.cmd("tabclose")
+    vim.fn.delete(state_dir, "rf")
+
     package.loaded["lib.nvim.system.proc_trace"] = orig_trace
     package.loaded["debugging.tools.proc_trace"] = nil
 
