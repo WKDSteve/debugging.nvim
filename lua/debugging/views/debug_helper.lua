@@ -226,7 +226,7 @@ function M.report_lines()
   add("📁 PATHS:")
   local capture = require("debugging.views.capture")
   add("  base_dir: %s", capture.base_dir)
-  add("  dir exists: %s", mark(vim.fn.isdirectory(capture.base_dir) == 1))
+  add("  dir exists: %s", mark(vim.fn.isdirectory(capture.dir()) == 1))
 
   add("")
   add("💻 PLATFORM:")

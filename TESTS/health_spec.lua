@@ -516,5 +516,35 @@ return function(H)
     H.ok(not required, "nvim-treesitter: missing -> no require() attempt either")
   end)
 
+  -- 19: the write check creates the directory capture writes to. A raw `~/...` handed to mkdir() is a folder
+  -- called `~` below the cwd, reported as "write permissions OK".
+  local capture = require("debugging.views.capture")
+  local orig_base_dir = capture.base_dir
+  local orig_cwd = vim.fn.getcwd()
+  local orig_home, orig_profile = vim.env.HOME, vim.env.USERPROFILE
+  local sandbox = vim.fs.normalize(vim.fn.tempname())
+  vim.fn.mkdir(sandbox .. "/home", "p")
+  vim.fn.mkdir(sandbox .. "/cwd", "p")
+  vim.env.HOME, vim.env.USERPROFILE = sandbox .. "/home", sandbox .. "/home"
+  vim.cmd.cd({ args = { sandbox .. "/cwd" }, magic = { file = false } })
+  capture.base_dir = "~/dumps"
+  local ok19, err19 = pcall(function()
+    package.loaded["debugging.health"] = nil
+    with_health_capture(function(orig_require, mod, ...)
+      return orig_require(mod, ...)
+    end, function(_, orig_require)
+      orig_require("debugging.health").check()
+    end)
+    H.eq(vim.fn.isdirectory(sandbox .. "/cwd/~"), 0, "write check: no folder called ~ in the cwd")
+    H.eq(vim.fn.isdirectory(sandbox .. "/home/dumps"), 1, "write check: the directory below home")
+  end)
+  capture.base_dir = orig_base_dir
+  vim.env.HOME, vim.env.USERPROFILE = orig_home, orig_profile
+  vim.cmd.cd({ args = { orig_cwd }, magic = { file = false } })
+  vim.fn.delete(sandbox, "rf")
+  if not ok19 then
+    error(err19, 0)
+  end
+
   package.loaded["debugging.health"] = nil
 end

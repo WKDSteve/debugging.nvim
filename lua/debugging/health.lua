@@ -233,7 +233,7 @@ function M.check()
 
   -- ── Write permissions ─────────────────────────────────────────────────────
   -- the directory capture writes to (its default and `views.output_dir`), not a guess of the health check
-  local state_dir = require("debugging.views.capture").base_dir
+  local state_dir = require("debugging.views.capture").dir()
   if pcall(vim.fn.mkdir, state_dir, "p") then
     vim.health.ok("write permissions OK: " .. state_dir)
   else
