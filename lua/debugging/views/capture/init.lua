@@ -36,12 +36,19 @@ function M.dir()
 end
 
 ---@internal
----@return string dir, string logfile
+---The names have a resolution of one second: a second capture within it (another Neovim, `:messages clear` in
+---between) takes `-2`, `-3`, ... and does not replace the first.
+---@return string dir, string logfile  a name nothing has yet
 local function resolve_paths()
   local dir = M.dir()
-  local timestamp = os.date("%Y%m%d-%H%M%S")
-  local logfile =
-    require("lib.nvim.fs.path").joinpath({ dir, string.format("messages-%s.log", timestamp) })
+  local stem = "messages-" .. os.date("%Y%m%d-%H%M%S")
+  local join = require("lib.nvim.fs.path").joinpath
+  local logfile = join({ dir, stem .. ".log" })
+  local n = 1
+  while vim.uv.fs_lstat(logfile) do
+    n = n + 1
+    logfile = join({ dir, ("%s-%d.log"):format(stem, n) })
+  end
   return dir, logfile
 end
 

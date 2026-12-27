@@ -293,6 +293,49 @@ return function(H)
     H.eq(vim.fn.getreg("+"), "", "capture: the register is untouched when the sink really failed")
 
     vim.fn.delete(tmp_dir, "rf")
+
+    -- Two captures within one second (the resolution of the name) keep both files.
+    local same_dir = vim.fs.normalize(vim.fn.tempname())
+    capture.base_dir = same_dir
+    local orig_date = os.date
+    ---@diagnostic disable-next-line: duplicate-set-field
+    os.date = function(format, time)
+      if format == "%Y%m%d-%H%M%S" then
+        return "20260101-120000"
+      end
+      return orig_date(format, time)
+    end
+    local ok_same, err_same = pcall(function()
+      for _, text in ipairs({ "first dump", "second dump", "third dump" }) do
+        package.loaded["noice"] = {}
+        package.loaded["noice.message.manager"] = {
+          get = function()
+            return { text }
+          end,
+        }
+        H.ok(
+          capture.capture_messages({ save_file = true, clipboard = false }),
+          "capture: " .. text .. " is written"
+        )
+      end
+    end)
+    os.date = orig_date
+    if not ok_same then
+      error(err_same, 0)
+    end
+    for name, text in pairs({
+      ["messages-20260101-120000.log"] = "first dump",
+      ["messages-20260101-120000-2.log"] = "second dump",
+      ["messages-20260101-120000-3.log"] = "third dump",
+    }) do
+      H.eq(
+        vim.fn.filereadable(same_dir .. "/" .. name),
+        1,
+        "capture: same second, " .. name .. " exists"
+      )
+      H.eq(vim.fn.readfile(same_dir .. "/" .. name)[1], text, "capture: same second, " .. name)
+    end
+    vim.fn.delete(same_dir, "rf")
   end)
 
   vim.fn.setreg, vim.fn.getreg, vim.system = orig_setreg, orig_getreg, orig_system
