@@ -46,7 +46,9 @@ return {
     { keys = "<c", note = "the capture key" },
     { wait = "#_G.calls() == 1", timeout = 5000, note = "one clipboard tool was started" },
     {
-      expect = [[vim.fn.execute("messages"):find("lines → clipboard", 1, true) ~= nil]],
+      -- the report comes when the tool has ended, which is later than its start
+      wait = [[vim.fn.execute("messages"):find("lines → clipboard", 1, true) ~= nil]],
+      timeout = 5000,
       note = "the user is told the lines went to the clipboard",
     },
     {
