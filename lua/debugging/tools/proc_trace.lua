@@ -47,7 +47,13 @@ function M.start(args)
     return
   end
   local opts = parse_start_args(args)
-  local result = trace.start(opts)
+  -- The tracer raises (no log directory) or answers `active = false` (no log file): nothing is traced then.
+  local started, result = pcall(trace.start, opts)
+  if not started or result.active == false then
+    local why = started and ("cannot write " .. tostring(result.path)) or tostring(result)
+    notify.error("tracing NOT started: " .. why)
+    return
+  end
   notify.info(("tracing active → %s"):format(result.path))
 end
 
