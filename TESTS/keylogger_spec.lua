@@ -158,6 +158,24 @@ return function(H)
     vim.fn.delete(vim.fn.fnamemodify(after_path, ":h"), "rf")
 
     vim.fn.delete(unopenable_dir, "rf")
+
+    -- ------------------------------------------ a blank in the name, via :Debug
+
+    -- The command line splits at blanks. Taking the first word only would append the keys to another file.
+    require("debugging.bindings.usercmds").setup(config.get())
+    local blank_root = vim.fs.normalize(vim.fn.tempname())
+    local blank_path = blank_root .. "/with space/my keys.log"
+    vim.api.nvim_set_current_buf(term_buf)
+    vim.cmd("Debug keylogger start " .. blank_path)
+    H.eq(keylogger.logfile, blank_path, ":Debug keylogger start: the whole name is the logfile")
+    keylogger.stop()
+    H.eq(vim.fn.filereadable(blank_path), 1, ":Debug keylogger start: that file was written")
+    H.eq(
+      vim.fn.filereadable(blank_root .. "/with"),
+      0,
+      ":Debug keylogger start: no file under the first word"
+    )
+    vim.fn.delete(blank_root, "rf")
   end)
 
   vim.notify = orig_notify
