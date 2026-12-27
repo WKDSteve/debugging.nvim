@@ -37,6 +37,33 @@ local function safe_call(fn)
   return false, tostring(res)
 end
 
+--- Write `content` to a log file that does not exist yet. The names have a
+--- resolution of one second: a second log within it takes `-2`, `-3`, ... and
+--- does not replace the first. The exclusive create leaves no other Neovim room
+--- to take the same name, and removes what a failed write left behind.
+---@internal
+---@param stem string  file name without the extension
+---@param content string
+---@return string|nil path  nil when nothing was written
+---@return string|nil err
+local function write_new_log(stem, content)
+  local create = require("lib.nvim.fs.create_exclusive")
+  local join = require("lib.nvim.fs.path").joinpath
+  local path = join({ debugfolder, stem .. ".log" })
+  local n = 1
+  while true do
+    local ok, err = create(path, content)
+    if ok then
+      return path
+    end
+    if not create.is_exists(err) then
+      return nil, ("failed to write log file '%s': %s"):format(path, tostring(err))
+    end
+    n = n + 1
+    path = join({ debugfolder, ("%s-%d.log"):format(stem, n) })
+  end
+end
+
 --- Simple serializer for logging; prefers vim.inspect when available.
 ---@internal
 ---@param v any
@@ -375,9 +402,7 @@ function M.gather()
   table.insert(log_lines, "=== SAMPLE TOP LINES OF BUFFER ===")
   table.insert(log_lines, M.results.buffer.lines_sample or "")
 
-  local out_path =
-    require("lib.nvim.fs.path").joinpath({ debugfolder, "debuglog_" .. ts .. ".log" })
-  -- Fixed: this used to call vim.fn.mkdir(debugfolder) without "p". On a
+  -- Fixed:this used to call vim.fn.mkdir(debugfolder) without "p". On a
   -- machine where stdpath("data")/debuglog does not exist yet (e.g. a fresh
   -- profile), that raised an uncaught E739 and crashed `:Debug markdown
   -- inline` outright -- mkdir() only raises instead of returning 0 when an
@@ -390,19 +415,12 @@ function M.gather()
     return false,
       ("failed to create debug log directory '%s': %s"):format(debugfolder, tostring(mkdir_err))
   end
+  local out_path, write_err = write_new_log("debuglog_" .. ts, table.concat(log_lines, "\n"))
+  if not out_path then
+    return false, write_err
+  end
+  -- only a log that was written: `open_log()` opens this one
   M.out_path = out_path
-
-  local fd, open_err = io.open(out_path, "w")
-  if not fd then
-    return false, ("failed to open log file '%s': %s"):format(out_path, tostring(open_err))
-  end
-  local ok_write, write_err = pcall(function()
-    fd:write(table.concat(log_lines, "\n"))
-    fd:close()
-  end)
-  if not ok_write then
-    return false, ("failed to write log file '%s': %s"):format(out_path, tostring(write_err))
-  end
 
   notify.info(("wrote debug log to %s"):format(out_path))
 

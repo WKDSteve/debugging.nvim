@@ -278,7 +278,8 @@ indent ~
                              smartindent), or turn both on with `false`.
 
 markdown ~
-  `inline`   Gather markdown inline-highlight debug information.
+  `inline`   Gather markdown inline-highlight debug information into a new
+             log below stdpath("data") (an earlier log is never replaced).
   `log`      Open the most recent debug log.
 
 module ~

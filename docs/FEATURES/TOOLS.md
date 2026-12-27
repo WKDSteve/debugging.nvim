@@ -72,6 +72,11 @@ core `vim.treesitter` API, so it works without nvim-treesitter. It is
 read-only: gathering never creates a parser for the buffer or attaches one to
 it, so it reports the buffer as it was.
 
+Every run writes a log of its own below
+`stdpath("data")/debuglog/markdown_inline`: a second one within the same second
+is named `…-2.log`, no run replaces an earlier log. A log that cannot be written
+is reported as an error.
+
 - **Module:** `markdown/inline_debug.lua`
 - **Config:** `opts.features.markdown`
 - **Usercmds:** `:Debug markdown inline`, `:Debug markdown log`
