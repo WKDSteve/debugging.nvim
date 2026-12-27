@@ -168,6 +168,25 @@ return function(H)
     )
     H.eq(trace_calls[3].opts, nil, "proc_trace.start: bad threshold still starts with nil opts")
 
+    -- A tracer that could not start (no log file) or raised (no log directory) is not reported as tracing.
+    local ok_start = package.loaded["lib.nvim.system.proc_trace"].start
+    for label, failing in pairs({
+      ["no log file"] = function()
+        return { path = "/tmp/proc.log", active = false }
+      end,
+      ["raises"] = function()
+        error("E739: cannot create directory")
+      end,
+    }) do
+      package.loaded["lib.nvim.system.proc_trace"].start = failing
+      reset()
+      local returned = pcall(proc_trace.start, {})
+      H.ok(returned, "proc_trace.start, " .. label .. ": does not raise")
+      H.match(last(), "tracing NOT started", "proc_trace.start, " .. label .. ": says so")
+      H.eq(#seen, 1, "proc_trace.start, " .. label .. ": no 'tracing active' beside it")
+    end
+    package.loaded["lib.nvim.system.proc_trace"].start = ok_start
+
     reset()
     proc_trace.stop()
     H.match(last(), "stopped %(log: /tmp/proc%.log%)", "proc_trace.stop: reports the log path")
