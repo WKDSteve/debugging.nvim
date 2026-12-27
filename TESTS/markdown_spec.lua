@@ -168,6 +168,81 @@ return function(H)
     H.match(no_log_err or "", "run gather%(%) first", "open_log: explains why it failed")
     inline_debug.out_path = prior_out_path
 
+    -- Two logs within one second (the resolution of the name) keep both files.
+    vim.api.nvim_set_current_buf(buf)
+    local orig_date = os.date
+    ---@diagnostic disable-next-line: duplicate-set-field
+    os.date = function(format, time)
+      if format == "%Y%m%d-%H%M%S" then
+        return "20260101-120000"
+      end
+      return orig_date(format, time)
+    end
+    local paths = {}
+    local ok_same, err_same = pcall(function()
+      for i, text in ipairs({ "first run", "second run", "third run" }) do
+        vim.api.nvim_buf_set_lines(buf, 0, -1, false, { text })
+        local done, path = inline_debug.gather()
+        H.ok(done, "gather: " .. text .. " is written")
+        paths[i] = path
+      end
+      for i, name in ipairs({
+        "debuglog_20260101-120000.log",
+        "debuglog_20260101-120000-2.log",
+        "debuglog_20260101-120000-3.log",
+      }) do
+        H.eq(vim.fs.basename(paths[i]), name, "gather: same second, name of run " .. i)
+      end
+      for i, text in ipairs({ "first run", "second run", "third run" }) do
+        local written = table.concat(vim.fn.readfile(paths[i]), "\n")
+        H.match(written, text, "gather: same second, run " .. i .. " keeps its own log")
+      end
+
+      -- A write that fails (disk full) is an error, not a written log. `io.open` and
+      -- `vim.uv.fs_write` both fail, whichever of them writes the file.
+      local dir = vim.fn.stdpath("data") .. "/debuglog/markdown_inline"
+      local files_before = #vim.fn.readdir(dir)
+      local notified_before = #seen
+      local out_path_before = inline_debug.out_path
+      local orig_open, orig_fs_write = io.open, vim.uv.fs_write
+      ---@diagnostic disable-next-line: duplicate-set-field
+      io.open = function(name, mode)
+        if tostring(name):find("debuglog_", 1, true) and tostring(mode):find("w") then
+          return {
+            write = function()
+              return nil, "No space left on device"
+            end,
+            close = function()
+              return true
+            end,
+          }
+        end
+        return orig_open(name, mode)
+      end
+      vim.uv.fs_write = function()
+        return nil, "ENOSPC: no space left on device"
+      end
+      local ran, done, why = pcall(inline_debug.gather)
+      io.open, vim.uv.fs_write = orig_open, orig_fs_write
+
+      H.ok(ran, "gather: a failed write does not raise -- got: " .. tostring(done))
+      H.eq(done, false, "gather: a failed write is not a success")
+      H.match(why, "failed to write log file", "gather: a failed write is named")
+      H.match(why, "pace left on device", "gather: with the reason")
+      H.eq(#seen, notified_before, "gather: a failed write reports no written log")
+      H.eq(inline_debug.out_path, out_path_before, "gather: open_log keeps the last written log")
+      H.eq(#vim.fn.readdir(dir), files_before, "gather: a failed write leaves no half file")
+    end)
+    os.date = orig_date
+    for _, path in pairs(paths) do
+      vim.fn.delete(path)
+    end
+    pcall(vim.fn.delete, vim.fn.stdpath("data") .. "/debuglog/markdown_inline", "d")
+    pcall(vim.fn.delete, vim.fn.stdpath("data") .. "/debuglog", "d")
+    if not ok_same then
+      error(err_same, 0)
+    end
+
     -- collect_lsp_info lists EVERY client (the log would rather show one too many) and flags the
     -- ones attached to the buffer from `get_clients({ bufnr })` -- the former `or true` made a
     -- computed relevance guess dead code; a capability like textDocumentSync is no attachment.
