@@ -28,11 +28,17 @@ local function rstrip(s)
   return (s:gsub("%s*$", ""))
 end
 
+---The directory the capture files go to: `base_dir` with `~` and env vars expanded. Whoever looks at or creates
+--- that directory asks here: `mkdir()` takes a raw `~/dumps` as the name of a folder `~` below the cwd.
+---@return string
+function M.dir()
+  return require("lib.nvim.normalize").normalize_path(M.base_dir)
+end
+
 ---@internal
 ---@return string dir, string logfile
 local function resolve_paths()
-  local base = require("lib.nvim.normalize").normalize_path(M.base_dir)
-  local dir = base
+  local dir = M.dir()
   local timestamp = os.date("%Y%m%d-%H%M%S")
   local logfile =
     require("lib.nvim.fs.path").joinpath({ dir, string.format("messages-%s.log", timestamp) })
