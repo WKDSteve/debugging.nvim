@@ -40,4 +40,76 @@ return function(H)
   -- Header / non-numeric lines are ignored rather than parsed as entries.
   local _, only = startup.parse({ "times in msec", " clock   self:  sourced script" })
   H.eq(#only, 0, "parse: header lines yield no entries")
+
+  -- ------------------------------------------------ the report arrives late
+
+  -- A child editor with real keys: the benchmark's end is faked (no second Neovim is started by it), the report
+  -- comes while the user is typing.
+  local child = vim.fn.jobstart(
+    { vim.v.progpath, "--clean", "--headless", "--embed", "-n", "-i", "NONE" },
+    { rpc = true }
+  )
+  H.ok(child > 0, "late report: the child editor started")
+  local function lua(code, ...)
+    return vim.rpcrequest(child, "nvim_exec_lua", code, { ... })
+  end
+  local function input(keys)
+    vim.rpcrequest(child, "nvim_input", keys)
+  end
+  local function settle(condition)
+    return vim.wait(5000, function()
+      return lua("return " .. condition)
+    end, 20)
+  end
+
+  local ran, run_err = pcall(function()
+    lua(
+      [[
+        vim.o.runtimepath = ...
+        _G.told = {}
+        vim.notify = function(msg)
+          told[#told + 1] = tostring(msg)
+        end
+        vim.system = function(cmd, _, on_exit)
+          vim.fn.writefile({ "010.000  010.000: --- NVIM STARTED ---" }, cmd[4])
+          vim.defer_fn(function()
+            on_exit({ code = 0 })
+          end, 200)
+        end
+        function _G.reports()
+          return #vim.tbl_filter(function(buf)
+            return vim.bo[buf].filetype == "startup-benchmark"
+          end, vim.api.nvim_list_bufs())
+        end
+      ]],
+      vim.o.runtimepath
+    )
+
+    -- Insert mode: the report opens, the typed text still lands in the user's buffer.
+    lua([[_G.mine = vim.api.nvim_get_current_buf()]])
+    lua([[require("debugging.tools.startup").startup({})]])
+    input("i")
+    H.ok(settle("reports() == 1"), "late report: it is shown while the user types")
+    input("typed<Esc>")
+    H.ok(settle("vim.api.nvim_get_mode().mode == 'n'"), "late report: back in normal mode")
+    H.eq(
+      lua([[return vim.api.nvim_buf_get_lines(mine, 0, -1, false)[1] ]]),
+      "typed",
+      "late report: the keys reach the buffer that was being typed in"
+    )
+
+    -- The command-line window takes no split: the report is a notification, not an error.
+    lua([[vim.cmd("only!") told = {} vim.v.errmsg = ""]])
+    lua([[require("debugging.tools.startup").startup({})]])
+    input("q:")
+    H.ok(
+      settle([[table.concat(told, " "):find("Startup Benchmark", 1, true) ~= nil]]),
+      "late report: the command-line window gets it as a notification"
+    )
+    H.eq(lua([[return vim.v.errmsg]]), "", "late report: no error from the command-line window")
+  end)
+  vim.fn.jobstop(child)
+  if not ran then
+    error(run_err, 0)
+  end
 end

@@ -37,7 +37,7 @@ naming all four places if one is missing.
 | `config_spec.lua`             | `config/init.lua`: DEFAULTS merge, partial overrides, `all = true`, DEFAULTS immutability.                                                                                           |
 | `init_spec.lua`               | `init.lua`: `setup()`'s idempotency guard, `features.views` gating `views.setup()`, `bindings.setup()` always running.                                                               |
 | `sources_spec.lua`            | `autocmds/sources.lua`: `normalize_events`, `read_brace_block`, `parse_args`, completion, and an end-to-end scan over a temp tree.                                                    |
-| `startup_spec.lua`            | `tools/startup.lua`: `--startuptime` log parsing (total, per-script entries, fallback to max clock).                                                                                 |
+| `startup_spec.lua`            | `tools/startup.lua`: `--startuptime` log parsing (total, per-script entries, fallback to max clock), and where a late report goes (child editor, faked benchmark).                     |
 | `commands_spec.lua`           | `commands.lua`: dispatch, feature gating, buffer/window id validation, two-level completion.                                                                                         |
 | `handle_args_spec.lua`        | Composer argtypes on handle-taking actions: window/buffer/path completion, and the deliberately-generic slots (`proc`, `performance startup`).                                       |
 | `actions_spec.lua`            | `actions/module_reload.lua` (path -> module name -> reload, end to end), `actions/neotree_safety.lua` (the injectable table/module-name bridge, every helper), `actions/reports.lua` (win id validation). |
@@ -200,7 +200,8 @@ justify changing without the author's input:
   choice) is all real side effects with nothing pure to isolate.
 - **`tools/startup.lua`'s `measure_once`/`M.startup`** — spawns real
   headless Neovim subprocesses to benchmark. `M.parse()`, the pure log
-  parser both call into, is fully covered in `startup_spec.lua`.
+  parser both call into, is fully covered in `startup_spec.lua`, which fakes
+  the subprocess to check how the finished report is shown.
 - **`views/capture/init.lua`'s Noice buffer-scan and `api.status` fallbacks
   (Methods 3/4)** — actually are covered directly in `capture_spec.lua`
   (faked `noice://` buffers and a faked `noice.api.status`); noted here only

@@ -108,6 +108,26 @@ local function measure_once(cb)
   )
 end
 
+---@internal
+---Show the finished report. It arrives seconds after the command: whoever is typing by then (insert, command line,
+---terminal, a pending operator) keeps the window the keys go to, and where no split can be opened (the
+---command-line window) the report comes as a notification instead of being lost.
+---@param lines string[]
+---@return nil
+local function show_report(lines)
+  local mode = vim.api.nvim_get_mode().mode
+  local prev = vim.api.nvim_get_current_win()
+  local ok = pcall(window.open_scratch_split, lines, { filetype = "startup-benchmark" })
+  if not ok then
+    notify.info(table.concat(lines, "\n"))
+    return
+  end
+  -- "nt" is Normal mode in a terminal buffer: nothing is being typed there.
+  if mode ~= "n" and mode ~= "nt" and vim.api.nvim_win_is_valid(prev) then
+    vim.api.nvim_set_current_win(prev)
+  end
+end
+
 ---`:Debug performance startup [runs]`. Benchmark startup time and show a report.
 ---@param args string[]
 ---@return nil
@@ -158,7 +178,7 @@ function M.startup(args)
       lines[#lines + 1] = string.format("  %6.1f ms  %s", e.self_ms, e.event)
     end
 
-    window.open_scratch_split(lines, { filetype = "startup-benchmark" })
+    show_report(lines)
   end
 
   local function run_next(i)

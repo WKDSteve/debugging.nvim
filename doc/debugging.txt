@@ -315,7 +315,8 @@ performance ~
                     lazy-loads fire" overview). A run count averages the total
                     over several launches (default 1, max 20). Each measurement
                     runs in its own subprocess and does not affect the current
-                    session.
+                    session. A report that arrives while you type does not take
+                    the cursor; from the command-line window it is notified.
 
 neotree ~ (opt-in; needs `features.neotree = true`)
   `status` `exit` `restart` `backup-list` `backup-clean` `dryrun-toggle`
