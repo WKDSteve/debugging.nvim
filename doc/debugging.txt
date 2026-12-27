@@ -185,6 +185,11 @@ messages ~
   `capture`  Capture :messages to a file and the clipboard.
   `clear`    Close the recent-messages popups (<lt>x).
 
+  Three more capture keys, without a `:Debug` action of their own: <lt>c
+  (file and clipboard), <lt>f (file only), <lt>y (clipboard only). The action
+  names for `views.keymaps` are `messages`, `noice_all`, `noice_errors`,
+  `capture`, `capture_file`, `capture_clipboard` and `clear`.
+
 noice ~
   `all`      Recent-messages popup, unfiltered (<lt>n).
   `errors`   Recent-messages popup, errors only (<lt>e).
