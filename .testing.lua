@@ -2,6 +2,14 @@
 -- Written by `testing migrate`; edit freely (it is never overwritten). Every key is optional; the
 -- keys are documented in testing.nvim's docs/CONFIG.md. Loading this file executes it (same trust
 -- as running the specs).
+
+-- A sheet with `clipboard = "real"` (debugging.messages-capture-real, never on CI): testing.sheet keeps what the
+-- clipboard held below the user's state directory until it is back. Asked from testing.nvim, which knows where that is;
+-- an older one keeps it in the temp directory, which needs no entry.
+local has_kept, clipboard_kept = pcall(function()
+  return require("testing.sheet.clipboard").keep_home()
+end)
+
 return {
   -- Lua module root of the project.
   plugin = "debugging",
@@ -39,7 +47,12 @@ return {
   -- not findings. The spawns are TESTS/sheets_spec.lua's: each feature sheet runs in a child editor (`nvim`), and for
   -- debugging.messages-capture-real (`clipboard = "real"`) testing.sheet keeps and restores the system clipboard with
   -- `powershell`. What the child editor starts (a headless nvim, pwsh, the clipboard stand-ins) is the sheet's.
-  guard_allow = { fs = {}, spawn = { "nvim", "powershell" }, network = {} },
+  -- fs: the kept clipboard of that sheet (above), the only write outside the sandbox.
+  guard_allow = {
+    fs = { has_kept and clipboard_kept or nil },
+    spawn = { "nvim", "powershell" },
+    network = {},
+  },
   -- The pipeline is derived (`scripts/test.sh ci list`). The GitHub workflow is generated from `workflow`:
   -- `testing init --workflow=public --force` writes it (testing.nvim docs/WORKFLOW-CI.md), the step
   -- workflow-in-sync checks it.
