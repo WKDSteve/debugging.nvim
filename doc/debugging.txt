@@ -257,7 +257,8 @@ dump ~
 keylogger ~
   `start [file]`  Log keys pressed in the current (terminal) buffer. With a file
                   argument (or `terminals.keylogger.logfile` set) the keys are
-                  also appended to that file for later review.
+                  also appended to that file for later review. A file name
+                  with blanks is taken as a whole.
   `stop`          Stop logging.
 
   Keys are observed via |vim.on_key()|, not consumed: what you type still

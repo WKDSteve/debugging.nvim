@@ -49,7 +49,7 @@ argument overrides the configured default for that run only.
 - **Config:** `opts.features.terminals`,
   `opts.terminals.keylogger.logfile` (default `nil` = notify only)
 - **Usercmds:** `:Debug keylogger start [file]`, `:Debug keylogger stop` —
-  `[file]` gets path completion
+  `[file]` gets path completion, and a name with blanks is taken as a whole
 
 ## Indent diagnostics
 

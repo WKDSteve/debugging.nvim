@@ -164,7 +164,9 @@ local function build_registry()
       actions = { "start", "stop" },
       run = {
         start = function(args)
-          require("debugging.terminals.keylogger").start(args[1])
+          -- The command splits at blanks: all words are the one file name. Only the first of them would send
+          -- the recorded keys into another file.
+          require("debugging.terminals.keylogger").start(table.concat(args, " "))
         end,
         stop = function()
           require("debugging.terminals.keylogger").stop()
