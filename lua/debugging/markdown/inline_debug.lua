@@ -402,7 +402,7 @@ function M.gather()
   table.insert(log_lines, "=== SAMPLE TOP LINES OF BUFFER ===")
   table.insert(log_lines, M.results.buffer.lines_sample or "")
 
-  -- Fixed:this used to call vim.fn.mkdir(debugfolder) without "p". On a
+  -- Fixed: this used to call vim.fn.mkdir(debugfolder) without "p". On a
   -- machine where stdpath("data")/debuglog does not exist yet (e.g. a fresh
   -- profile), that raised an uncaught E739 and crashed `:Debug markdown
   -- inline` outright -- mkdir() only raises instead of returning 0 when an
