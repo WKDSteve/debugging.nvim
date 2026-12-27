@@ -74,7 +74,8 @@ section.
 `capture_messages` writes the message history (Noice's when Noice is installed,
 `:messages` otherwise) to a timestamped file
 under `opts.views.output_dir` (default: `stdpath("state")/debug_views`),
-copies it to the clipboard, or does both.
+copies it to the clipboard, or does both. A second file within the same second
+is named `…-2.log`; no capture replaces an earlier one.
 
 Three separate keys cover the choice rather than a prefix tree: `<lt>c` for
 both, `<lt>f` for file only, `<lt>y` for clipboard only. A `<lt>c`-then-maybe-
