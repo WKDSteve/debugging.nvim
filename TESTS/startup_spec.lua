@@ -98,14 +98,19 @@ return function(H)
       "late report: the keys reach the buffer that was being typed in"
     )
 
-    -- The command-line window takes no split: the report is a notification, not an error.
+    -- Up to Neovim 0.12 the command-line window takes no split: the report is a notification, not an error. Since 0.13
+    -- it is a window like any other, and the report opens in a split.
     lua([[vim.cmd("only!") told = {} vim.v.errmsg = ""]])
     lua([[require("debugging.tools.startup").startup({})]])
     input("q:")
-    H.ok(
-      settle([[table.concat(told, " "):find("Startup Benchmark", 1, true) ~= nil]]),
-      "late report: the command-line window gets it as a notification"
-    )
+    if vim.fn.has("nvim-0.13") == 1 then
+      H.ok(settle("reports() == 1"), "late report: the command-line window takes the split")
+    else
+      H.ok(
+        settle([[table.concat(told, " "):find("Startup Benchmark", 1, true) ~= nil]]),
+        "late report: the command-line window gets it as a notification"
+      )
+    end
     H.eq(lua([[return vim.v.errmsg]]), "", "late report: no error from the command-line window")
   end)
   vim.fn.jobstop(child)

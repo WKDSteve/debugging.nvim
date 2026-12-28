@@ -111,7 +111,7 @@ end
 ---@internal
 ---Show the finished report. It arrives seconds after the command: whoever is typing by then (insert, command line,
 ---terminal, a pending operator) keeps the window the keys go to, and where no split can be opened (the
----command-line window) the report comes as a notification instead of being lost.
+---command-line window up to Neovim 0.12) the report comes as a notification instead of being lost.
 ---@param lines string[]
 ---@return nil
 local function show_report(lines)
