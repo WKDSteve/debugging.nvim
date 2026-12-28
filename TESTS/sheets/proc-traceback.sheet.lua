@@ -18,6 +18,7 @@ return {
   steps = {
     {
       lua = [[dofile(vim.fn.getcwd() .. "/TESTS/sheets/_helpers.lua")
+      vim.o.cmdheight = 3 -- the SLOW warning names the whole path of nvim and may wrap past 120 columns
       require("debugging").setup({})]],
       note = "the real setup",
     },
