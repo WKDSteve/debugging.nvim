@@ -1,10 +1,11 @@
 -- `:Debug messages show`, `:Debug noice all` and `:Debug noice errors` open the recent-messages popup with a filter, live:
 -- a message that arrives while it is open is appended when the filter takes it. `:Debug messages clear` and `<x` close all.
+-- `gf` on a file name in the popup, which is pinned to its buffer, opens the file in the window it came from.
 -- The popup is ui.nvim's (`ui.kit.message_log`); TESTS/minimal_init.lua looks it up, only this sheet puts it to use.
 return {
   id = "debugging.messages-view",
   feature = "debugging.messages-view",
-  title = "debugging.nvim: :Debug messages show follows new messages, :Debug noice all/errors filter, clear closes every view",
+  title = "debugging.nvim: :Debug messages show follows new messages, :Debug noice all/errors filter, clear closes every view, gf opens a named file",
   engine = "rpc",
   sizes = { { rows = 30, cols = 120 } },
   requires = {
@@ -62,6 +63,16 @@ return {
     { keys = "<x", note = "close by key" },
     { expect = [[_G.view("recent_errors") == nil]], note = "the view is gone" },
     { expect = [[_G.noted("All debug windows closed")]], note = "the key says so" },
+    { lua = [[_G.toast("error", "README.md:3: boom")]], note = "an error names a file" },
+    { keys = "<e", note = "the errors again" },
+    { wait = [[_G.shows("recent_errors", "README.md:3")]], note = "it is listed" },
+    { lua = [[vim.fn.search("README", "w")]], note = "the cursor on the file name" },
+    { keys = "gf", note = "open the file" },
+    {
+      wait = [[vim.fn.expand("%:t") == "README.md" and vim.fn.line(".") == 3]],
+      note = "it opens at its line",
+    },
+    { expect = [[vim.api.nvim_win_get_config(0).relative == ""]], note = "in an ordinary window" },
   },
   judge = {},
   manual = {},
