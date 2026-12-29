@@ -313,7 +313,7 @@ function M.check()
         { "Reinstall debugging.nvim -- this script ships with the plugin" }
       )
     end
-    if vim.fn.executable("pwsh") == 1 or vim.fn.executable("powershell") == 1 then
+    if require("debugging.tools.proc_trace").powershell() then
       vim.health.ok("PowerShell available (pwsh or powershell.exe) for `:Debug proc watch`")
     else
       vim.health.warn(

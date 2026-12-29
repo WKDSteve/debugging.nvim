@@ -116,6 +116,26 @@ local function find_watch_script()
   return hits[1]
 end
 
+---The PowerShell the watcher runs in: pwsh, else Windows PowerShell, by its full path. Windows looks for a bare
+---program name in the current folder before $PATH, so a cloned project that holds a `pwsh.exe` would have it started.
+---With a lib.nvim that cannot look a program up yet, the bare name.
+---@return string|nil program  nil when there is none on $PATH
+function M.powershell()
+  local ok, executable = pcall(require, "lib.nvim.cross.executable")
+  local can_look_up = ok and type(executable.program) == "function"
+  for _, name in ipairs({ "pwsh", "powershell" }) do
+    local program = name
+    if can_look_up then
+      program = executable.program(name)
+    end
+    -- also for a full path: a pwsh of the Microsoft Store is a link that `jobstart` refuses to start
+    if program and vim.fn.executable(program) == 1 then
+      return program
+    end
+  end
+  return nil
+end
+
 ---Open a terminal split running the bundled external process watcher.
 ---`:Debug proc watch [seconds]`. Windows-only: the script inspects the
 ---Win32 process tree via CIM, which has no equivalent this plugin bundles
@@ -147,7 +167,11 @@ function M.watch(args)
       notify.warn(("ignoring non-numeric seconds: %q"):format(args[1]))
     end
   end
-  local shell_exe = vim.fn.executable("pwsh") == 1 and "pwsh" or "powershell"
+  local shell_exe = M.powershell()
+  if not shell_exe then
+    notify.error("`:Debug proc watch` needs PowerShell: neither pwsh nor powershell is on $PATH")
+    return
+  end
 
   -- A new, empty buffer: a terminal job takes over the current buffer, and `:split` alone would hand it the
   -- user's file (its text replaced by the watcher output, or an error when it has unsaved changes).

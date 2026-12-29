@@ -48,6 +48,7 @@ naming all four places if one is missing.
 | `tools_spec.lua`              | `tools/buffer_inspector/init.lua`, `tools/cursor/state.lua`, `tools/vardump/init.lua`, and `tools/proc_trace.lua`'s argument parsing (stubbed against a fake `proc_trace` tracer).    |
 | `markdown_spec.lua`           | `markdown/inline_debug.lua`: `gather()` end to end against a real buffer, `open_log()`, a log of its own for each run within one second, a failed write that is reported and leaves no file, a pinned regression for the mkdir/path bugs found while writing this suite, and the core `vim.treesitter` info without nvim-treesitter (plugin absent, a stubbed main-branch `nvim-treesitter.parsers` without `has_parser`/`get_parser`, an unknown and an empty filetype, a read-only probe that creates no parser -- spied on `vim.treesitter._create_parser` -- and reports the language a highlighter actually runs, and a composite filetype with 0.9's `get_lang()` simulated). |
 | `open_literal_spec.lua`      | `open_log()` of `markdown/inline_debug.lua` and `tools/proc_trace.lua`: files are opened by their real names (a `$NAME`, a line break, a leading `+`, `%`, `#`, a backtick). |
+| `planted_program_spec.lua`   | `:Debug proc watch` starts the PowerShell of `$PATH` by its full path, never a `pwsh.exe` of the current folder; with none on `$PATH` it says so and opens nothing; an older lib.nvim; what `:checkhealth` says about it. Windows is simulated elsewhere, nothing is started. |
 | `bindings_spec.lua`           | `bindings/init.lua`'s `features.views` gate, `bindings/keymaps.lua`'s action wiring (driven through a real `lib.nvim.bindings.keymap` registration), the proof that the retired views autocmds (WinEnter/BufWinEnter refresh, FileType close) are gone, and `bindings/usercmds.lua`'s `DBG_AUTOCMD_EXPR` argtype via the real `:Debug` command. |
 | `views_spec.lua`              | `views/init.lua`'s setup/getter merge logic, `views/display.lua`'s `clear_all`/tag lookups, `views/capture/clipboard/init.lua` (stubbed). |
 | `views_recent_spec.lua`       | `views/recent.lua`: filter -> `lib.nvim.messages.snapshot()` levels mapping (all/non_error/error), the real fallback branch (ui.kit genuinely absent from this suite's rtp) vs. a stubbed `ui.kit.message_log` path, window-tag reuse (focus instead of reopening), the live `on_message` listener respecting the filter, `load_more` wiring, and unsubscribe-on-close. Both `lib.nvim.messages` and `debugging.views` are stubbed -- their own logic has its own suites (lib.nvim, `views_spec.lua`). |
@@ -192,12 +193,12 @@ justify changing without the author's input:
   (`recent.show("non_error"|"all"|"error")`) and **are** tested now, in
   `views_recent_spec.lua` — unlike the old `vim.cmd("Noice errors")` direct
   call, nothing here hard-requires Noice to be installed to run safely.
-- **`tools/proc_trace.lua`'s `M.watch()`** — spawns a real terminal split
-  running an external PowerShell script against the live process tree
-  (Windows-only). Every other `proc_trace` action is exercised in
-  `tools_spec.lua` against a faked `lib.nvim.system.proc_trace`; `watch()`'s
-  own dispatch logic (the win32 gate, `find_watch_script`, the pwsh/powershell
-  choice) is all real side effects with nothing pure to isolate.
+- **The watcher `tools/proc_trace.lua`'s `M.watch()` starts** — a real
+  terminal split running an external PowerShell script against the live
+  process tree (Windows-only). Which program is started, and that none is
+  when PowerShell is missing, is covered in `planted_program_spec.lua` with
+  `jobstart` replaced; the real run is the sheets `proc-watch` and
+  `proc-watch-child`.
 - **`tools/startup.lua`'s `measure_once`/`M.startup`** — spawns real
   headless Neovim subprocesses to benchmark. `M.parse()`, the pure log
   parser both call into, is fully covered in `startup_spec.lua`, which fakes

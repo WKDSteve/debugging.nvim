@@ -280,8 +280,14 @@ return function(H)
       return orig_has(feature)
     end
     vim.fn.jobstart, vim.fn.termopen = fake_job, fake_job
+    -- a PowerShell is installed (which one is taken: planted_program_spec.lua)
+    local orig_executable = vim.fn.executable
+    vim.fn.executable = function()
+      return 1
+    end
     local watched, watch_err = pcall(require("debugging.tools.proc_trace").watch, { "1" })
     vim.fn.has, vim.fn.jobstart, vim.fn.termopen = orig_has, orig_jobstart, orig_termopen
+    vim.fn.executable = orig_executable
     vim.cmd("stopinsert")
     H.ok(watched, "proc_trace.watch: does not raise: " .. tostring(watch_err))
     H.ok(job_buf ~= nil, "proc_trace.watch: starts the watcher job")
