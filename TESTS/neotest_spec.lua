@@ -61,7 +61,8 @@ return function(H)
     H.ok(not fw:find("jest", 1, true), "framework: absent framework not named")
 
     -- ================================================== with a fake neotest
-    local proj = tmp .. "/proj"
+    -- one spelling: Neovim 0.13 names a buffer with "/" on Windows, fs_realpath answers with "\\"
+    local proj = vim.fs.normalize(tmp) .. "/proj"
     vim.fn.mkdir(proj, "p")
     vim.fn.writefile({ "{}" }, proj .. "/package.json")
     local test_file = proj .. "/a.test.ts"
